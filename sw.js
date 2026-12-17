@@ -1,8 +1,8 @@
-/* Holerite MK/REP — service worker holerite-v5
+/* Holerite MK/REP — service worker holerite-v6
    Tempo real: navegação rede-primeiro (versão nova entra sem limpar cache),
    Supabase NUNCA em cache (dado sempre fresco), estáticos stale-while-revalidate.
    Instalação tolera arquivo ausente no destino (tutorial/ícone preservado). */
-var CACHE = "holerite-v5";
+var CACHE = "holerite-v6";
 var FILES = [
     "./",
     "index.html",
@@ -10,7 +10,8 @@ var FILES = [
     "manifest.json",
     "icons/icon-180.png",
     "icons/icon-192.png",
-    "icons/icon-512.png"
+    "icons/icon-512.png",
+    "tutorial-holerite.mp3"
 ];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

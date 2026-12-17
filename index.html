@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v5</title>
+<title>Holerite MK/REP v6</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -123,7 +123,7 @@ footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v5</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v6</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -148,7 +148,7 @@ footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v5</span><div class="spacer"></div>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v6</span><div class="spacer"></div>
  <span id="who" class="muted"></span>
  <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
@@ -161,7 +161,7 @@ footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}
  <section id="tab-funcionarios" style="display:none"></section>
  <section id="tab-assinados" style="display:none"></section>
 </main>
-<footer>v5 • Desenvolvido por Claudinho Maceió</footer>
+<footer>v6 • Desenvolvido por Claudinho Maceió</footer>
 <div class="modal" id="pdfModal"><div class="box"><div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" data-close="pdfModal">Fechar</button></div><iframe id="pdfFrame" title="Holerite em PDF"></iframe></div></div>
 <div class="modal" id="sigModal"><div class="box" style="width:min(640px,100%)">
  <h2 style="color:#f5d76e;margin-top:0">Assinar holerite</h2>
@@ -621,8 +621,17 @@ document.addEventListener("DOMContentLoaded",function(){
  $("adminSairBtn").onclick=sairSistema;
  $("voltarFuncBtn").onclick=voltarFuncionario;
  $("tutorialBtn").onclick=function(){$("tutorialModal").classList.add("on")};
- $("tutorialSpeak").onclick=function(){try{var u=new SpeechSynthesisUtterance("Entre com o login e a senha criados para você. Se esquecer a senha, toque em Esqueci minha senha, informe o login e o CPF cadastrado e defina uma nova senha. Na aba Meus holerites, veja ou baixe o PDF do mês. Para assinar, toque em Assinar, desenhe a assinatura na tela e confirme. Depois de assinado, o PDF baixado já sai com a assinatura. A administração cadastra funcionários, envia o PDF individual ou o PDF total, confere a separação e os dados do recibo e publica. A assinatura sai no local da declaração do recibo. A administração entra pela bolinha de engrenagem no canto inferior direito, com o login da Central.");u.lang="pt-BR";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("Narração não disponível neste aparelho.")}};
- Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){b.onclick=function(){$(b.dataset.close).classList.remove("on")}});
+ var tutorialAudio=null;
+ $("tutorialSpeak").onclick=function(){
+   try{
+     if(!tutorialAudio){tutorialAudio=new Audio("tutorial-holerite.mp3");tutorialAudio.preload="auto";
+       tutorialAudio.onended=function(){$("tutorialSpeak").textContent="Ouvir explicação"};
+       tutorialAudio.onerror=function(){$("tutorialSpeak").textContent="Ouvir explicação";toast("Narração não disponível neste aparelho.")};}
+     if(tutorialAudio.paused){var p=tutorialAudio.play();if(p&&p.catch)p.catch(function(){toast("Narração não disponível neste aparelho.")});$("tutorialSpeak").textContent="Pausar explicação"}
+     else{tutorialAudio.pause();$("tutorialSpeak").textContent="Ouvir explicação"}
+   }catch(e){toast("Narração não disponível neste aparelho.")}
+ };
+ Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){b.onclick=function(){if(b.dataset.close==="tutorialModal"&&tutorialAudio&&!tutorialAudio.paused){tutorialAudio.pause();$("tutorialSpeak").textContent="Ouvir explicação"}$(b.dataset.close).classList.remove("on")}});
  var s=sessao();if(s){auth=s;entrarSistema()}
  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 });
