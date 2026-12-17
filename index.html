@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v10</title>
+<title>Holerite MK/REP v11</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -34,7 +34,20 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 #gate h1{color:#f5d76e;margin:4px 0}#gate input{margin-bottom:10px;position:relative;z-index:2;pointer-events:auto!important;touch-action:manipulation;-webkit-user-select:text;user-select:text}#gate button{position:relative;z-index:2;pointer-events:auto!important;touch-action:manipulation}.err{color:#ff9a9a;min-height:20px;margin:6px 0}
 .modal{position:fixed;inset:0;z-index:100;background:rgba(2,6,23,.88);display:none;align-items:center;justify-content:center;padding:14px}
 .modal.on{display:flex}.modal .box{background:#111a2e;border:1px solid #d4af37;border-radius:18px;padding:18px;width:min(920px,100%);max-height:94dvh;overflow:auto}
-.modal iframe{width:100%;height:68dvh;border:0;background:#fff;border-radius:10px}
+/* v11: prévia do PDF renderizada em canvas (PDF.js). O iframe com blob:
+   no celular mostrava só caixa branca + UUID + botão Abrir, sem conteúdo. */
+.modal .box.pdf-box{width:min(980px,100%);height:min(94dvh,100%);max-height:94dvh;display:flex;flex-direction:column;overflow:hidden;padding:14px}
+.pdf-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.pdf-toolbar .btn2{padding:8px 12px;min-width:44px}
+#pdfFileName{font-size:13px;word-break:break-all}
+#pdfZoomLabel{min-width:52px;text-align:center;font-weight:800}
+#pdfViewer{flex:1;min-height:0;overflow:auto;background:#1e293b;border:1px solid #475569;border-radius:12px;padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#pdfPages{display:flex;flex-direction:column;align-items:center;gap:16px;width:max-content;min-width:100%}
+.pdf-page{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pdf-page canvas{display:block;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.45);border-radius:4px}
+.pdf-page-label{color:#cbd5e1;font-size:12px;font-weight:700}
+#pdfStatus{color:#e8ecf4;text-align:center;padding:28px 12px;line-height:1.6}
+.pdf-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 #sigCanvas{width:100%;height:220px;background:#fff;border-radius:12px;touch-action:none}
 #toast{pointer-events:none;position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:200;background:#111827;border:1px solid #d4af37;color:#fff;border-radius:13px;padding:12px 16px;display:none;max-width:92vw;text-align:center;font-weight:700}
 footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-area-inset-bottom,0px));font-size:13px}
@@ -129,7 +142,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v10</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v11</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -167,7 +180,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v10</span><div class="spacer"></div>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v11</span><div class="spacer"></div>
  <span id="who" class="muted"></span>
  <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
@@ -180,8 +193,25 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <section id="tab-funcionarios" style="display:none"></section>
  <section id="tab-assinados" style="display:none"></section>
 </main>
-<footer>v10 • Desenvolvido por Claudinho Maceió</footer>
-<div class="modal" id="pdfModal"><div class="box"><div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" data-close="pdfModal">Fechar</button></div><iframe id="pdfFrame" title="Holerite em PDF"></iframe></div></div>
+<footer>v11 • Desenvolvido por Claudinho Maceió</footer>
+<div class="modal" id="pdfModal" role="dialog" aria-modal="true" aria-label="Prévia do holerite em PDF"><div class="box pdf-box">
+ <div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" id="pdfCloseBtn" type="button">Fechar</button></div>
+ <div class="pdf-toolbar" aria-label="Controles da prévia do PDF">
+  <span id="pdfFileName" class="muted">holerite.pdf</span><div class="spacer"></div>
+  <button class="btn2" id="pdfZoomOut" type="button" aria-label="Diminuir zoom">−</button>
+  <span id="pdfZoomLabel" aria-live="polite">100%</span>
+  <button class="btn2" id="pdfZoomIn" type="button" aria-label="Aumentar zoom">+</button>
+  <button class="btn2" id="pdfZoomFit" type="button">Ajustar à tela</button>
+ </div>
+ <div id="pdfViewer" tabindex="0" aria-label="Páginas do holerite. Role para ver todas as páginas.">
+  <div id="pdfStatus">Carregando o holerite…</div>
+  <div id="pdfPages"></div>
+ </div>
+ <div class="pdf-actions">
+  <button class="btn" id="pdfDownloadBtn" type="button">Baixar PDF</button>
+  <button class="btn2" id="pdfOpenBtn" type="button">Abrir fora (reserva)</button>
+ </div>
+</div></div>
 <div class="modal" id="sigModal"><div class="box" style="width:min(640px,100%)">
  <h2 style="color:#f5d76e;margin-top:0">Assinar holerite</h2>
  <p class="muted">Assine na tela com o dedo ou a caneta. A assinatura, a data e a hora ficam guardadas para conferência da administração.</p>
@@ -548,8 +578,124 @@ function gerarPdfAssinado(r){
   });
  });
 }
-function nomeArquivo(r){return "holerite-"+String(r.competencia||"").replace(/[^0-9-]/g,"")+"-"+norm(r.funcionario_nome||auth.nome||"funcionario").toLowerCase().replace(/ /g,"-")+(r.assinado_em?"-assinado":"")+".pdf"}
-function verPdf(id){obterPdf(id).then(gerarPdfAssinado).then(function(bytes){var url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));$("pdfFrame").src=url;$("pdfTitle").textContent="Holerite • "+mesLabel(buscarMeta(id).competencia);$("pdfModal").classList.add("on")}).catch(function(e){toast(e.message)})}
+function nomeArquivo(r){var mes=String((r&&r.competencia)||"").replace(/[^0-9-]/g,"");return "holerite-"+(mes||"sem-mes")+((r&&r.assinado_em)?"-assinado":"")+".pdf"}
+/* ===== v11: prévia visível do PDF =====
+   Antes o modal usava <iframe src=blob:>: no celular isso virava caixa
+   branca com UUID e botão Abrir, sem mostrar o holerite. Agora cada página
+   é renderizada em <canvas> com PDF.js dentro do modal, com rolagem e
+   zoom. Baixar e Abrir fora ficam como reserva (mesmos bytes, já com a
+   assinatura aplicada por gerarPdfAssinado quando houver). */
+var pdfPreview={bytes:null,nome:"holerite.pdf",doc:null,zoom:1,seq:0,tarefas:[]};
+function pdfStatusTxt(txt){var st=$("pdfStatus");if(!st)return;st.textContent=txt||"";st.style.display=txt?"":"none"}
+function pdfZoomTxt(){$("pdfZoomLabel").textContent=Math.round(pdfPreview.zoom*100)+"%"}
+function cancelarRenderPdf(){pdfPreview.tarefas.forEach(function(t){try{t.cancel()}catch(e){}});pdfPreview.tarefas=[]}
+function fecharPdfPreview(){
+ pdfPreview.seq++;cancelarRenderPdf();
+ if(pdfPreview.doc){try{pdfPreview.doc.destroy()}catch(e){}pdfPreview.doc=null}
+ pdfPreview.bytes=null;$("pdfPages").innerHTML="";pdfStatusTxt("");
+ $("pdfModal").classList.remove("on");
+}
+function baixarPdfAtual(){if(!pdfPreview.bytes){toast("PDF ainda carregando.");return}baixarBytes(pdfPreview.bytes,pdfPreview.nome);toast("PDF baixado: "+pdfPreview.nome)}
+function abrirPdfFora(){
+ if(!pdfPreview.bytes){toast("PDF ainda carregando.");return}
+ var url=URL.createObjectURL(new Blob([pdfPreview.bytes],{type:"application/pdf"}));
+ var janela=window.open(url,"_blank");
+ if(!janela){var a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+ setTimeout(function(){URL.revokeObjectURL(url)},60000);
+}
+function renderizarPaginasPdf(){
+ var seq=++pdfPreview.seq;cancelarRenderPdf();
+ var paginas=$("pdfPages");paginas.innerHTML="";
+ if(!pdfPreview.doc)return Promise.resolve();
+ pdfStatusTxt("Desenhando as páginas do holerite…");
+ var viewer=$("pdfViewer");
+ var larguraUtil=Math.max(260,(viewer.clientWidth||360)-24);
+ var cadeia=Promise.resolve();
+ var total=pdfPreview.doc.numPages;
+ for(var n=1;n<=total;n++)(function(num){
+  cadeia=cadeia.then(function(){
+   if(seq!==pdfPreview.seq)return null;
+   return pdfPreview.doc.getPage(num).then(function(page){
+    if(seq!==pdfPreview.seq)return null;
+    var base=page.getViewport({scale:1});
+    var escala=(larguraUtil/base.width)*pdfPreview.zoom;
+    var vp=page.getViewport({scale:escala});
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    /* Teto de pixels p/ não estourar memória em zoom alto/página grande. */
+    var fator=Math.min(dpr,Math.sqrt(9000000/Math.max(1,vp.width*vp.height))||1);
+    if(fator<0.5)fator=0.5;
+    var wrap=document.createElement("div");wrap.className="pdf-page";
+    var canvas=document.createElement("canvas");
+    canvas.width=Math.floor(vp.width*fator);canvas.height=Math.floor(vp.height*fator);
+    canvas.style.width=Math.floor(vp.width)+"px";canvas.style.height=Math.floor(vp.height)+"px";
+    canvas.setAttribute("role","img");
+    canvas.setAttribute("aria-label","Página "+num+" de "+total+" do holerite");
+    var rotulo=document.createElement("div");rotulo.className="pdf-page-label";
+    rotulo.textContent="Página "+num+" de "+total;
+    wrap.appendChild(canvas);wrap.appendChild(rotulo);paginas.appendChild(wrap);
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+    var tarefa=page.render({canvasContext:ctx,viewport:vp,transform:fator!==1?[fator,0,0,fator,0,0]:null});
+    pdfPreview.tarefas.push(tarefa);
+    return tarefa.promise.catch(function(e){
+     if(e&&e.name==="RenderingCancelledException")return null;throw e;
+    });
+   });
+  });
+ })(n);
+ return cadeia.then(function(){
+  if(seq!==pdfPreview.seq)return;
+  pdfPreview.tarefas=[];pdfStatusTxt("");
+ }).catch(function(e){
+  if(seq!==pdfPreview.seq)return;
+  pdfStatusTxt("Não consegui desenhar a prévia neste aparelho. Use Baixar PDF ou Abrir fora (reserva) aqui embaixo.");
+ });
+}
+function ajustarZoomPdf(novo){
+ pdfPreview.zoom=Math.max(0.5,Math.min(3,novo));pdfZoomTxt();
+ var viewer=$("pdfViewer"),rx=0,ry=0;
+ if(viewer.scrollWidth>0)rx=(viewer.scrollLeft+viewer.clientWidth/2)/viewer.scrollWidth;
+ if(viewer.scrollHeight>0)ry=(viewer.scrollTop+viewer.clientHeight/2)/viewer.scrollHeight;
+ renderizarPaginasPdf().then(function(){
+  if(rx)viewer.scrollLeft=Math.max(0,rx*viewer.scrollWidth-viewer.clientWidth/2);
+  if(ry)viewer.scrollTop=Math.max(0,ry*viewer.scrollHeight-viewer.clientHeight/2);
+ });
+}
+function abrirPreviaPdf(bytes,meta){
+ pdfPreview.seq++;cancelarRenderPdf();
+ if(pdfPreview.doc){try{pdfPreview.doc.destroy()}catch(e){}pdfPreview.doc=null}
+ pdfPreview.bytes=bytes;pdfPreview.nome=nomeArquivo(meta);pdfPreview.zoom=1;pdfZoomTxt();
+ $("pdfTitle").textContent="Holerite • "+mesLabel(meta.competencia);
+ $("pdfFileName").textContent=pdfPreview.nome;
+ $("pdfPages").innerHTML="";pdfStatusTxt("Carregando o holerite…");
+ $("pdfModal").classList.add("on");
+ $("pdfViewer").scrollTop=0;$("pdfViewer").scrollLeft=0;
+ if(!window.pdfjsLib){
+  pdfStatusTxt("O leitor de PDF não carregou neste aparelho. Use Baixar PDF ou Abrir fora (reserva) aqui embaixo.");
+  return;
+ }
+ pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ var seq=pdfPreview.seq;
+ /* Espera o modal assentar p/ medir a largura real da tela. */
+ requestAnimationFrame(function(){
+  if(seq!==pdfPreview.seq)return;
+  pdfjsLib.getDocument({data:bytes.slice()}).promise.then(function(doc){
+   if(seq!==pdfPreview.seq){try{doc.destroy()}catch(e){}return}
+   pdfPreview.doc=doc;renderizarPaginasPdf();
+  }).catch(function(){
+   if(seq!==pdfPreview.seq)return;
+   pdfStatusTxt("Não consegui abrir a prévia deste PDF. Use Baixar PDF ou Abrir fora (reserva) aqui embaixo.");
+  });
+ });
+}
+function verPdf(id){
+ obterPdf(id).then(function(r){
+  return gerarPdfAssinado(r).then(function(bytes){
+   var meta=Object.assign({},buscarMeta(id),r);
+   abrirPreviaPdf(bytes,meta);
+  });
+ }).catch(function(e){toast(e.message||"Não consegui abrir o holerite.")});
+}
 function baixarPdf(id){obterPdf(id).then(function(r){return gerarPdfAssinado(r).then(function(bytes){baixarBytes(bytes,nomeArquivo(r));toast(r.assinado_em?"PDF assinado baixado.":"PDF baixado.")})}).catch(function(e){toast(e.message)})}
 
 function renderFuncionarios(){var el=$("tab-funcionarios");var html='<div class="card"><h2>Cadastrar funcionário e login</h2><p class="muted">A Stephanie/administração cria o login e a senha do funcionário e pode alterar a senha dele diretamente, sem pedir a senha antiga. O funcionário, ao trocar a própria senha no celular, informa a antiga e a nova. Se esquecer completamente, ele recupera pelo login + CPF cadastrado, sem a antiga. Toda troca fica registrada.</p><div class="grid"><div><label>Nome completo</label><input id="fNome" placeholder="Nome igual ao holerite"></div><div><label>CPF (obrigatório p/ recuperar senha)</label><input id="fCpf" inputmode="numeric" placeholder="Somente números" maxlength="14"></div><div><label>Login</label><input id="fLogin" autocapitalize="off" placeholder="ex.: joao.silva"></div><div><label>Senha inicial / nova senha</label><input id="fSenha" type="text" placeholder="Senha criada para ele"></div></div><input type="hidden" id="fId"><p class="row"><button class="btn" id="fSalvar">Salvar funcionário</button><button class="btn2" id="fLimpar">Limpar</button></p></div>';
@@ -655,6 +801,12 @@ document.addEventListener("DOMContentLoaded",function(){
      else{tutorialAudio.pause();$("tutorialSpeak").textContent="Ouvir explicação"}
    }catch(e){toast("Narração não disponível neste aparelho.")}
  };
+ $("pdfCloseBtn").onclick=fecharPdfPreview;
+ $("pdfDownloadBtn").onclick=baixarPdfAtual;
+ $("pdfOpenBtn").onclick=abrirPdfFora;
+ $("pdfZoomIn").onclick=function(){ajustarZoomPdf(pdfPreview.zoom*1.25)};
+ $("pdfZoomOut").onclick=function(){ajustarZoomPdf(pdfPreview.zoom/1.25)};
+ $("pdfZoomFit").onclick=function(){ajustarZoomPdf(1)};
  Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){b.onclick=function(){if(b.dataset.close==="tutorialModal"&&tutorialAudio&&!tutorialAudio.paused){tutorialAudio.pause();$("tutorialSpeak").textContent="Ouvir explicação"}$(b.dataset.close).classList.remove("on")}});
  var s=sessao();if(s){auth=s;entrarSistema()}
  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
