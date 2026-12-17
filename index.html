@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v11</title>
+<title>Holerite MK/REP v12</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -65,6 +65,9 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 #adminGear{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:42px;height:42px}
 .holerite-head{align-items:flex-start}.holerite-head .badge{white-space:normal;text-align:center;flex:0 1 auto}
 @media(max-width:640px){table{font-size:13px}.thumb{width:64px}header h1{font-size:17px}.holerite-head .spacer{display:none}.holerite-head .badge{order:3}}
+.empresa-info{width:100%;color:#cbd5e1;font-size:13px;line-height:1.45}.empresa-info b{color:#f5d76e}.empresa-info a{color:#93c5fd}
+#empresaGate{margin-top:14px;border-top:1px solid #334155;padding-top:10px}
+#pdfEmpresa{margin-top:8px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -142,7 +145,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v11</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v12</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -152,7 +155,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
   <div id="mkFaceLoginBox"></div>
   <button class="btn2" id="changeBtn" type="button" style="width:100%;margin-top:10px">Trocar minha senha</button>
   <button class="btn2" id="forgotBtn" type="button" style="width:100%;margin-top:10px">Esqueci minha senha</button>
-  <p class="muted" style="font-size:13px">Reconhecimento facial opcional neste aparelho, mantendo a senha como reserva.</p>
+  <p class="muted" style="font-size:13px">Reconhecimento facial opcional neste aparelho, mantendo a senha como reserva.</p><div id="empresaGate" class="empresa-info"></div>
  </div>
  <div class="box" id="gateChange" style="display:none">
   <div style="font-size:40px">🔑</div><h1>Trocar minha senha</h1>
@@ -180,8 +183,8 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v11</span><div class="spacer"></div>
- <span id="who" class="muted"></span>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v12</span><div class="spacer"></div>
+ <span id="who" class="muted"></span><div id="empresaCabecalho" class="empresa-info"></div>
  <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
  <button class="btn2" id="logoutBtn" type="button">Sair</button>
@@ -192,10 +195,12 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <section id="tab-enviar" style="display:none"></section>
  <section id="tab-funcionarios" style="display:none"></section>
  <section id="tab-assinados" style="display:none"></section>
+ <section id="tab-empresa" style="display:none"></section>
 </main>
-<footer>v11 • Desenvolvido por Claudinho Maceió</footer>
+<footer><div id="empresaRodape"></div>v12 • Desenvolvido por Claudinho Maceió</footer>
 <div class="modal" id="pdfModal" role="dialog" aria-modal="true" aria-label="Prévia do holerite em PDF"><div class="box pdf-box">
  <div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" id="pdfCloseBtn" type="button">Fechar</button></div>
+ <div id="pdfEmpresa" class="empresa-info"></div>
  <div class="pdf-toolbar" aria-label="Controles da prévia do PDF">
   <span id="pdfFileName" class="muted">holerite.pdf</span><div class="spacer"></div>
   <button class="btn2" id="pdfZoomOut" type="button" aria-label="Diminuir zoom">−</button>
@@ -226,6 +231,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
   <li>Para assinar, toque em Assinar, desenhe a assinatura na tela e confirme.</li>
   <li>A administração cadastra funcionários, envia o PDF individual ou o PDF total, confere a separação por nome e CPF, os dados do recibo e só então publica.</li>
   <li>Na aba Assinados, a administração confere quem já assinou, com data e hora.</li>
+  <li>Na aba Empresa e contato, a administração confere a empresa, o CNPJ e o endereço lidos do holerite e edita telefone, WhatsApp e e-mail de contato. O funcionário somente visualiza.</li>
   <li>Administração (Stephanie/admin da Central): toque na bolinha de engrenagem discreta no canto inferior direito, na tela de login ou já dentro do sistema, e entre com o login e a senha da Central. Se um funcionário estiver logado, o sistema pede confirmação antes de trocar a sessão; depois dá para voltar para a sessão do funcionário ou sair.</li>
  </ol>
  <div class="row"><button class="btn" id="tutorialSpeak">Ouvir explicação</button><div class="spacer"></div><button class="btn2" data-close="tutorialModal">Fechar</button></div>
@@ -263,7 +269,7 @@ var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
 var SES_KEY="mk-sessao-holerite";
 var SES_FUNC_KEY="mk-sessao-holerite-funcionario-anterior"; /* v5: sessão do funcionário guardada ao trocar p/ admin */
-var auth=null, mesSelecionadoMeus="", mesMeusManual=false, funcionarios=[], meus=[], adminList=[], uploadGroups=[], uploadBytes=null, uploadName="", sigTarget=null, sigDrawn=false;
+var empresaContato={nome:"",cnpj:"",endereco:"",telefone:"",whatsapp:"",email:"",atualizado_em:"",origem:""};var auth=null, mesSelecionadoMeus="", mesMeusManual=false, funcionarios=[], meus=[], adminList=[], uploadGroups=[], uploadBytes=null, uploadName="", sigTarget=null, sigDrawn=false;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},4200)}
@@ -282,9 +288,29 @@ function b64FromBytes(bytes){var bin="",chunk=32768;for(var i=0;i<bytes.length;i
 function bytesFromB64(b64){var bin=atob(b64),out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
 function baixarBytes(bytes,nome){var url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));var a=document.createElement("a");a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000)}
 
-function podeAba(aba){if(!auth)return false;if(auth.tipo==="funcionario")return aba==="meus";if(auth.admin)return true;var a=auth.abas;if(!a||!a.length)return true;return a.indexOf(aba)>=0}
-function montarTabs(preferida){var defs=[["meus","Meus holerites"],["enviar","Enviar holerites"],["funcionarios","Funcionários e senhas"],["assinados","Assinados / controle"]];var vis=defs.filter(function(d){return podeAba(d[0])});var inicial=vis.length?vis[0][0]:"";if(preferida&&vis.some(function(d){return d[0]===preferida}))inicial=preferida;$("tabs").innerHTML=vis.map(function(d){return '<button type="button" data-tab="'+d[0]+'" class="'+(d[0]===inicial?"on":"")+'">'+d[1]+"</button>"}).join("");Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){b.onclick=function(){abrirTab(b.dataset.tab)}});if(inicial)abrirTab(inicial)}
-function abrirTab(tab){Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){b.classList.toggle("on",b.dataset.tab===tab)});["meus","enviar","funcionarios","assinados"].forEach(function(t){$("tab-"+t).style.display=t===tab?"":"none"});if(tab==="meus")renderMeus();if(tab==="enviar")renderEnviar();if(tab==="funcionarios")renderFuncionarios();if(tab==="assinados")renderAssinados()}
+
+/* ===== v12 empresa e contato de acordo com o holerite =====
+   Empresa/CNPJ/endereço são lidos do PDF enviado (extrairRecibo) e
+   confirmados/editados pela administração; telefone/WhatsApp/e-mail são
+   contato editável. Salva no servidor (config.chave=
+   holerite_empresa_contato, mesmo padrão da Central) + cópia local.
+   Funcionário só visualiza. PDF original nunca é alterado. */
+var EMPRESA_KEY="mk-holerite-empresa-contato-v12";
+function normalizarEmpresa(x){x=x||{};return{nome:String(x.nome||x.empresa||"").trim(),cnpj:String(x.cnpj||"").trim(),endereco:String(x.endereco||"").trim(),telefone:String(x.telefone||"").trim(),whatsapp:String(x.whatsapp||"").trim(),email:String(x.email||"").trim(),atualizado_em:String(x.atualizado_em||""),origem:String(x.origem||"")}}
+function guardarEmpresaLocal(){try{localStorage.setItem(EMPRESA_KEY,JSON.stringify(empresaContato))}catch(e){}}
+function carregarEmpresaLocal(){try{var x=JSON.parse(localStorage.getItem(EMPRESA_KEY)||"null");if(x)empresaContato=normalizarEmpresa(x)}catch(e){}atualizarEmpresaTela()}
+function empresaHtml(){var e=empresaContato,p=[];if(e.nome)p.push("<b>"+esc(e.nome)+"</b>");if(e.cnpj)p.push("CNPJ "+esc(e.cnpj));if(e.endereco)p.push(esc(e.endereco));if(e.telefone)p.push("Telefone: "+esc(e.telefone));if(e.whatsapp)p.push('WhatsApp: <a href="https://wa.me/55'+digits(e.whatsapp)+'" target="_blank" rel="noopener">'+esc(e.whatsapp)+"</a>");if(e.email)p.push('E-mail: <a href="mailto:'+esc(e.email)+'">'+esc(e.email)+"</a>");return p.join(" • ")}
+function atualizarEmpresaTela(){var h=empresaHtml();["empresaGate","empresaCabecalho","empresaRodape","pdfEmpresa"].forEach(function(id){var el=$(id);if(el){el.innerHTML=h;el.style.display=h?"":"none"}})}
+function buscarEmpresaServidor(){return fetchT(SB_URL+"/rest/v1/config?chave=eq.holerite_empresa_contato&select=valor",{headers:headers()},6000).then(function(r){if(!r.ok)throw new Error("empresa");return r.json()}).then(function(rows){if(!rows||!rows[0]||!rows[0].valor)return empresaContato;var v=rows[0].valor;if(typeof v==="string"){try{v=JSON.parse(v)}catch(e){return empresaContato}}return normalizarEmpresa(v)})}
+function salvarEmpresaServidor(dados){dados=normalizarEmpresa(dados);dados.atualizado_em=new Date().toISOString();return fetchT(SB_URL+"/rest/v1/config?on_conflict=chave",{method:"POST",headers:Object.assign(headers(),{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({chave:"holerite_empresa_contato",valor:JSON.stringify(dados)})},12000).then(function(r){if(!r.ok)throw new Error("Não consegui salvar empresa e contato no servidor.");empresaContato=dados;syncHash.empresa=hashDados(empresaContato);guardarEmpresaLocal();atualizarEmpresaTela();return dados})}
+function empresaDoMeta(meta){if(!meta)return null;var d={nome:String(meta.empresa||"").trim(),cnpj:String(meta.cnpj||"").trim(),endereco:String(meta.endereco||"").trim()};return(d.nome||d.cnpj||d.endereco)?d:null}
+function mesclarEmpresaDoHolerite(meta,origem){var lida=empresaDoMeta(meta);if(!lida)return null;var novo=Object.assign({},empresaContato);var mudou=false;["nome","cnpj","endereco"].forEach(function(k){if(lida[k]&&norm(lida[k])!==norm(novo[k])){novo[k]=lida[k];mudou=true}});if(!mudou)return null;novo.origem=origem||"Lido automaticamente do PDF do holerite";return novo}
+function atualizarEmpresaDoHolerite(meta){var novo=mesclarEmpresaDoHolerite(meta);if(!novo)return Promise.resolve(false);return salvarEmpresaServidor(novo).then(function(){toast("Empresa atualizada de acordo com o holerite enviado.");return true}).catch(function(){empresaContato=novo;guardarEmpresaLocal();atualizarEmpresaTela();toast("Empresa lida do holerite e guardada neste aparelho; sincroniza quando o servidor responder.");return false})}
+function renderEmpresa(){var el=$("tab-empresa");if(!el)return;if(!auth||auth.tipo!=="admin"){el.innerHTML='<div class="card"><h2>Empresa e contato</h2><p class="muted">'+(empresaHtml()||"Empresa e contato ainda não cadastrados.")+'</p></div>';return}var e=empresaContato;el.innerHTML='<div class="card"><h2>Empresa e contato</h2><p class="muted">Empresa, CNPJ e endereço são lidos automaticamente do PDF do holerite ao enviar e atualizados se o novo holerite trouxer dados diferentes. Confira e corrija aqui se a leitura vier incompleta. Telefone, WhatsApp e e-mail são o contato editável. O funcionário somente visualiza; o PDF original não é alterado.</p><div class="grid"><div><label>Nome da empresa</label><input id="empNome" value="'+esc(e.nome)+'" placeholder="Lido do holerite"></div><div><label>CNPJ</label><input id="empCnpj" value="'+esc(e.cnpj)+'" inputmode="numeric" placeholder="00.000.000/0000-00"></div><div><label>Telefone</label><input id="empTelefone" value="'+esc(e.telefone)+'" inputmode="tel" placeholder="(11) 0000-0000"></div><div><label>WhatsApp</label><input id="empWhatsapp" value="'+esc(e.whatsapp)+'" inputmode="tel" placeholder="(11) 90000-0000"></div><div><label>E-mail de contato</label><input id="empEmail" value="'+esc(e.email)+'" type="email" placeholder="contato@empresa.com.br"></div></div><label>Endereço</label><textarea id="empEndereco" rows="2" placeholder="Lido do holerite">'+esc(e.endereco)+'</textarea><p class="muted" id="empStatus">'+(e.origem?esc(e.origem):"")+(e.atualizado_em?" • Atualizado em "+esc(new Date(e.atualizado_em).toLocaleString("pt-BR")):"")+'</p><p class="row"><button class="btn" id="empSalvar" type="button">Salvar empresa e contato</button><button class="btn2" id="empRecarregar" type="button">Recarregar do servidor</button></p></div>';$("empSalvar").onclick=salvarEmpresaFormulario;$("empRecarregar").onclick=function(){buscarEmpresaServidor().then(function(d){empresaContato=normalizarEmpresa(d);guardarEmpresaLocal();atualizarEmpresaTela();renderEmpresa();toast("Empresa e contato recarregados do servidor.")}).catch(function(){toast("Não consegui recarregar do servidor agora.")})}}
+function salvarEmpresaFormulario(){var d={nome:$("empNome").value.trim(),cnpj:$("empCnpj").value.trim(),endereco:$("empEndereco").value.trim(),telefone:$("empTelefone").value.trim(),whatsapp:$("empWhatsapp").value.trim(),email:$("empEmail").value.trim(),origem:"Confirmado/editado pela administração"};if(d.cnpj&&digits(d.cnpj).length!==14){toast("Confira o CNPJ: precisa ter 14 números.");return}if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){toast("Confira o e-mail de contato.");return}if(d.telefone&&digits(d.telefone).length<10){toast("Confira o telefone com DDD.");return}if(d.whatsapp&&digits(d.whatsapp).length<10){toast("Confira o WhatsApp com DDD.");return}$("empSalvar").disabled=true;salvarEmpresaServidor(d).then(function(){toast("Empresa e contato salvos e sincronizados.");renderEmpresa()}).catch(function(e){empresaContato=normalizarEmpresa(d);guardarEmpresaLocal();atualizarEmpresaTela();toast(e.message+" Guardado neste aparelho.")}).finally(function(){var b=$("empSalvar");if(b)b.disabled=false})}
+function podeAba(aba){if(!auth)return false;if(auth.tipo==="funcionario")return aba==="meus";if(auth.admin)return true;var a=auth.abas;if(!a||!a.length)return true;if(aba==="empresa")return a.some(function(x){return["empresa","enviar","funcionarios","assinados"].indexOf(x)>=0});return a.indexOf(aba)>=0}
+function montarTabs(preferida){var defs=[["meus","Meus holerites"],["enviar","Enviar holerites"],["funcionarios","Funcionários e senhas"],["assinados","Assinados / controle"],["empresa","Empresa e contato"]];var vis=defs.filter(function(d){return podeAba(d[0])});var inicial=vis.length?vis[0][0]:"";if(preferida&&vis.some(function(d){return d[0]===preferida}))inicial=preferida;$("tabs").innerHTML=vis.map(function(d){return '<button type="button" data-tab="'+d[0]+'" class="'+(d[0]===inicial?"on":"")+'">'+d[1]+"</button>"}).join("");Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){b.onclick=function(){abrirTab(b.dataset.tab)}});if(inicial)abrirTab(inicial)}
+function abrirTab(tab){Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){b.classList.toggle("on",b.dataset.tab===tab)});["meus","enviar","funcionarios","assinados","empresa"].forEach(function(t){$("tab-"+t).style.display=t===tab?"":"none"});if(tab==="meus")renderMeus();if(tab==="enviar")renderEnviar();if(tab==="funcionarios")renderFuncionarios();if(tab==="assinados")renderAssinados();if(tab==="empresa")renderEmpresa()}
 function entrarSistema(preferida){$("gate").style.display="none";$("who").textContent=(auth.nome||auth.login)+" • "+(auth.tipo==="admin"?"Administração":"Funcionário");atualizarVoltarFunc();montarTabs(preferida);carregarTudo()}
 /* ===== Tempo real (v3, mantido na v4): polling 4s com a tela visível + focus/pageshow/
    visibility/online. Compara assinatura dos dados: só redesenha se mudou
@@ -293,7 +319,7 @@ function entrarSistema(preferida){$("gate").style.display="none";$("who").textCo
    nada do que está na tela (formulário, filtros, conferência, assinatura)
    é apagado. Erro de rede mantém os dados atuais (nunca esvazia a lista).
    Privacidade igual: mesmas RPCs validadas, funcionário só vê o dele. */
-var syncHash={funcionarios:"",adminList:"",meus:""},syncRodando=false,syncFila=false,dadosPendentes=null,pendTimer=null;
+var syncHash={funcionarios:"",adminList:"",meus:"",empresa:""},syncRodando=false,syncFila=false,dadosPendentes=null,pendTimer=null;
 function hashDados(x){var s=JSON.stringify(x||[]),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+":"+s.length}
 function abaAtual(){var on=$("tabs").querySelector("button.on");return on?on.dataset.tab:"meus"}
 function campoPreenchido(id){var el=$(id);return !!(el&&String(el.value||"").trim())}
@@ -302,13 +328,14 @@ function ocupadoSync(){
  if($("sigModal").classList.contains("on")||$("pdfModal").classList.contains("on")||$("tutorialModal").classList.contains("on")||$("adminModal").classList.contains("on"))return true;
  var tab=abaAtual();
  if(tab==="enviar"&&(uploadGroups.length||($("upFile")&&$("upFile").files&&$("upFile").files.length)))return true;
+ if(tab==="empresa"&&["empNome","empCnpj","empEndereco","empTelefone","empWhatsapp","empEmail"].some(campoPreenchido))return true;
  if(tab==="funcionarios"&&(campoPreenchido("fNome")||campoPreenchido("fCpf")||campoPreenchido("fLogin")||campoPreenchido("fSenha")||campoPreenchido("fId")))return true;
  if(tab==="meus"&&document.activeElement&&document.activeElement.id==="mesMeus")return true;
  return false;
 }
 function aplicarDados(novos,forcado){
  var mudou=false;
- ["funcionarios","adminList","meus"].forEach(function(k){
+ ["funcionarios","adminList","meus","empresa"].forEach(function(k){
   if(!(k in novos))return;
   var h=hashDados(novos[k]);
   if(h!==syncHash[k]){mudou=true}
@@ -326,11 +353,13 @@ function aplicarDados(novos,forcado){
  if("funcionarios" in novos){funcionarios=novos.funcionarios;syncHash.funcionarios=hashDados(funcionarios)}
  if("adminList" in novos){adminList=novos.adminList;syncHash.adminList=hashDados(adminList)}
  if("meus" in novos){meus=novos.meus;syncHash.meus=hashDados(meus)}
+ if("empresa" in novos){empresaContato=normalizarEmpresa(novos.empresa);syncHash.empresa=hashDados(empresaContato);guardarEmpresaLocal();atualizarEmpresaTela()}
  var tab=abaAtual();
  if(tab==="meus")renderMeus();
  else if(tab==="funcionarios")renderFuncionarios();
  else if(tab==="assinados"){if($("listaAdmin"))renderListaAdmin();else renderAssinados()}
  else if(tab==="enviar"&&!uploadGroups.length)renderEnviar();
+ else if(tab==="empresa")renderEmpresa();
  if(window.__mkSyncPill)window.__mkSyncPill("✓ Sincronizado "+window.__mkHoraSync(),"ok");
  return true;
 }
@@ -346,6 +375,7 @@ function sincronizarHolerite(forcado){
   job("adminList",rpc("holerite_admin_listar",cred()));
  }
  job("meus",rpc("holerite_meus",cred()));
+ job("empresa",buscarEmpresaServidor());
  return Promise.all(jobs).then(function(){
   syncRodando=false;
   if(erros&&!Object.keys(novos).length){
@@ -385,7 +415,7 @@ function recuperarSenhaCpf(){var login=($("forgotLogin").value||"").trim().toLow
    sessão dele e troca; dá para voltar para ela ou sair. */
 function sessaoFuncionarioAnterior(){try{var s=JSON.parse(localStorage.getItem(SES_FUNC_KEY)||"null");return s&&s.tipo==="funcionario"&&s.exp>Date.now()?s:null}catch(e){return null}}
 function atualizarVoltarFunc(){var b=$("voltarFuncBtn");if(b)b.style.display=(auth&&auth.tipo==="admin"&&sessaoFuncionarioAnterior())?"":"none"}
-function limparDadosSessao(){mesSelecionadoMeus="";mesMeusManual=false;funcionarios=[];meus=[];adminList=[];uploadGroups=[];uploadBytes=null;uploadName="";sigTarget=null;dadosPendentes=null;syncHash={funcionarios:"",adminList:"",meus:""}}
+function limparDadosSessao(){mesSelecionadoMeus="";mesMeusManual=false;funcionarios=[];meus=[];adminList=[];uploadGroups=[];uploadBytes=null;uploadName="";sigTarget=null;dadosPendentes=null;syncHash={funcionarios:"",adminList:"",meus:"",empresa:syncHash.empresa}}
 function mostrarAdminEstado(estado){["adminConfirm","adminLoginBox","adminPanelBox"].forEach(function(id){$(id).style.display=id===estado?"":"none"});$("adminModal").classList.add("on")}
 function primeiraAbaAdmin(){var ordem=["enviar","funcionarios","assinados","meus"];for(var i=0;i<ordem.length;i++)if(podeAba(ordem[i]))return ordem[i];return "meus"}
 function abrirAdmin(){
@@ -447,7 +477,7 @@ function voltarFuncionario(){
 }
 function sairSistema(){localStorage.removeItem(SES_KEY);localStorage.removeItem(SES_FUNC_KEY);location.reload()}
 
-function renderMeus(){var el=$("tab-meus");var todos=meus.slice().sort(function(a,b){return String(b.competencia).localeCompare(String(a.competencia))});var meses=[];todos.forEach(function(h){if(h.competencia&&meses.indexOf(h.competencia)<0)meses.push(h.competencia)});var atual=mesAtual();if(!mesMeusManual||meses.indexOf(mesSelecionadoMeus)<0){mesSelecionadoMeus=meses.indexOf(atual)>=0?atual:(meses[0]||"");mesMeusManual=false}var lista=todos.filter(function(h){return h.competencia===mesSelecionadoMeus});var html='<div class="card"><h2>Meus holerites</h2><p class="muted">Aqui aparecem somente os seus holerites, salvos no servidor. Selecione o mês desejado para ver o holerite daquele mês; os meses anteriores continuam no histórico. Você pode ver, baixar o PDF e assinar na tela.</p>';
+function renderMeus(){var el=$("tab-meus");var todos=meus.slice().sort(function(a,b){return String(b.competencia).localeCompare(String(a.competencia))});var meses=[];todos.forEach(function(h){if(h.competencia&&meses.indexOf(h.competencia)<0)meses.push(h.competencia)});var atual=mesAtual();if(!mesMeusManual||meses.indexOf(mesSelecionadoMeus)<0){mesSelecionadoMeus=meses.indexOf(atual)>=0?atual:(meses[0]||"");mesMeusManual=false}var lista=todos.filter(function(h){return h.competencia===mesSelecionadoMeus});var html=(empresaHtml()?'<div class="card"><h2>Empresa e contato</h2><p class="muted">'+empresaHtml()+'</p></div>':'')+'<div class="card"><h2>Meus holerites</h2><p class="muted">Aqui aparecem somente os seus holerites, salvos no servidor. Selecione o mês desejado para ver o holerite daquele mês; os meses anteriores continuam no histórico. Você pode ver, baixar o PDF e assinar na tela.</p>';
  if(meses.length){html+='<label for="mesMeus">Mês do holerite</label><select id="mesMeus" aria-label="Selecionar mês do holerite">'+meses.map(function(m){return '<option value="'+esc(m)+'"'+(m===mesSelecionadoMeus?" selected":"")+">"+esc(mesLabel(m))+(m===atual?" • mês atual":"")+"</option>"}).join("")+'</select><p class="muted" style="margin-bottom:0">'+meses.length+(meses.length===1?" mês salvo no histórico.":" meses salvos no histórico.")+" Atualiza em tempo real quando um novo holerite é publicado.</p>"}
  html+="</div>";
  if(!todos.length)html+='<div class="card"><p class="muted">Nenhum holerite publicado para você ainda.</p></div>';
@@ -666,7 +696,7 @@ function abrirPreviaPdf(bytes,meta){
  if(pdfPreview.doc){try{pdfPreview.doc.destroy()}catch(e){}pdfPreview.doc=null}
  pdfPreview.bytes=bytes;pdfPreview.nome=nomeArquivo(meta);pdfPreview.zoom=1;pdfZoomTxt();
  $("pdfTitle").textContent="Holerite • "+mesLabel(meta.competencia);
- $("pdfFileName").textContent=pdfPreview.nome;
+ $("pdfFileName").textContent=pdfPreview.nome;atualizarEmpresaTela();
  $("pdfPages").innerHTML="";pdfStatusTxt("Carregando o holerite…");
  $("pdfModal").classList.add("on");
  $("pdfViewer").scrollTop=0;$("pdfViewer").scrollLeft=0;
@@ -755,11 +785,11 @@ function analisarPdf(){var file=$("upFile").files[0];if(!file){toast("Selecione 
   $("upStatus").textContent=paginas.length+" página(s) lida(s), "+uploadGroups.length+" recibo(s). Confira nome, CPF, mês e valores antes de publicar.";
   renderConferencia();
  }).catch(function(e){$("upStatus").textContent="";toast(e.message||"Não consegui ler o PDF.")})}
-function renderConferencia(){var el=$("upConferencia");if(!el)return;
- var html='<div class="card"><h2>Conferência antes de publicar</h2><p class="muted">Confira o recibo reconhecido: empresa, colaborador, código, CBO, função, CPF, PIS, CTPS, admissão, mês, rubricas, totais, salário líquido e bases. Corrija funcionário/mês se precisar e desmarque o que não deve publicar. A assinatura do funcionário sairá no local da declaração deste recibo.</p><table><tr><th>Publicar</th><th>Prévia</th><th>Recibo reconhecido</th><th>Funcionário correto</th><th>Mês</th><th>Páginas</th></tr>';
+function renderConferencia(){var el=$("upConferencia");if(!el)return;var empLida=uploadGroups.map(function(g){return empresaDoMeta(g.meta)}).find(Boolean);
+ var html=(empLida?'<div class=\"card\"><h2>Empresa lida do holerite</h2><p class=\"muted\"><b>'+esc(empLida.nome||'Empresa não lida')+'</b>'+(empLida.cnpj?' • CNPJ '+esc(empLida.cnpj):'')+(empLida.endereco?'<br>'+esc(empLida.endereco):'')+'<br>Ao publicar, empresa/CNPJ/endereço serão atualizados se estiverem diferentes. Telefone, WhatsApp e e-mail atuais serão mantidos e podem ser editados em Empresa e contato.</p></div>':'')+'<div class=\"card\"><h2>Conferência antes de publicar</h2><p class="muted">Confira o recibo reconhecido: empresa, colaborador, código, CBO, função, CPF, PIS, CTPS, admissão, mês, rubricas, totais, salário líquido e bases. Corrija funcionário/mês se precisar e desmarque o que não deve publicar. A assinatura do funcionário sairá no local da declaração deste recibo.</p><table><tr><th>Publicar</th><th>Prévia</th><th>Recibo reconhecido</th><th>Funcionário correto</th><th>Mês</th><th>Páginas</th></tr>';
  uploadGroups.forEach(function(g,i){html+='<tr><td><input type="checkbox" data-pub="'+i+'" '+(g.publicar?"checked":"")+' style="width:auto"></td><td><img class="thumb" src="'+g.thumb+'" alt="Prévia da página"></td><td>'+esc(g.detectado)+'<br><span class="muted">confiança '+g.score+"</span>"+resumoRecibo(g.meta)+'</td><td><select data-func="'+i+'">'+opcoesFuncionarios(g.funcionario_id)+'</select></td><td><input type="month" data-mes="'+i+'" value="'+esc(g.competencia||"")+'"></td><td>'+g.paginas.join(", ")+"</td></tr>"});
  html+='</table><p><button class="btn" id="upPublicar">Publicar holerites conferidos</button></p></div>';el.innerHTML=html;$("upPublicar").onclick=publicarGrupos}
-function publicarGrupos(){var mes=$("upMes").value,tipo=$("upTipo").value;if(!mes){toast("Informe o mês.");return}var jobs=[];uploadGroups.forEach(function(g,i){var pub=document.querySelector('[data-pub="'+i+'"]'),sel=document.querySelector('[data-func="'+i+'"]');if(!pub.checked)return;if(!sel.value){toast("Selecione o funcionário do grupo "+(i+1)+".");return}var mesG=document.querySelector('[data-mes="'+i+'"]');jobs.push({g:g,fid:sel.value,mes:(mesG&&mesG.value)||mes})});if(!jobs.length){toast("Nada selecionado para publicar.");return}$("upPublicar").disabled=true;PDFLib.PDFDocument.load(uploadBytes).then(function(origem){var seq=Promise.resolve();jobs.forEach(function(job){seq=seq.then(function(){return PDFLib.PDFDocument.create().then(function(novo){return novo.copyPages(origem,job.g.paginas.map(function(p){return p-1})).then(function(pages){pages.forEach(function(p){novo.addPage(p)});return novo.save()}).then(function(bytes){var body=cred();body.p_funcionario_id=job.fid;body.p_competencia=job.mes;body.p_tipo=tipo;body.p_titulo="Recibo de pagamento • "+tipo+" • "+mesLabel(job.mes)+(job.g.meta&&job.g.meta.salarioLiquido?" • Líquido R$ "+job.g.meta.salarioLiquido:"");body.p_pdf_base64=b64FromBytes(bytes);body.p_pdf_nome=uploadName;body.p_paginas=job.g.paginas.length;return rpc("holerite_admin_publicar",body)})})})});return seq}).then(function(){toast("Holerites publicados. Cada funcionário vê somente o dele.");uploadGroups=[];uploadBytes=null;return carregarTudo()}).catch(function(e){toast(e.message)}).finally(function(){var b=$("upPublicar");if(b)b.disabled=false})}
+function publicarGrupos(){var mes=$("upMes").value,tipo=$("upTipo").value;if(!mes){toast("Informe o mês.");return}var jobs=[];uploadGroups.forEach(function(g,i){var pub=document.querySelector('[data-pub="'+i+'"]'),sel=document.querySelector('[data-func="'+i+'"]');if(!pub.checked)return;if(!sel.value){toast("Selecione o funcionário do grupo "+(i+1)+".");return}var mesG=document.querySelector('[data-mes="'+i+'"]');jobs.push({g:g,fid:sel.value,mes:(mesG&&mesG.value)||mes})});if(!jobs.length){toast("Nada selecionado para publicar.");return}$("upPublicar").disabled=true;PDFLib.PDFDocument.load(uploadBytes).then(function(origem){var seq=Promise.resolve();jobs.forEach(function(job){seq=seq.then(function(){return PDFLib.PDFDocument.create().then(function(novo){return novo.copyPages(origem,job.g.paginas.map(function(p){return p-1})).then(function(pages){pages.forEach(function(p){novo.addPage(p)});return novo.save()}).then(function(bytes){var body=cred();body.p_funcionario_id=job.fid;body.p_competencia=job.mes;body.p_tipo=tipo;body.p_titulo="Recibo de pagamento • "+tipo+" • "+mesLabel(job.mes)+(job.g.meta&&job.g.meta.salarioLiquido?" • Líquido R$ "+job.g.meta.salarioLiquido:"");body.p_pdf_base64=b64FromBytes(bytes);body.p_pdf_nome=uploadName;body.p_paginas=job.g.paginas.length;return rpc("holerite_admin_publicar",body)})})})});return seq}).then(function(){var metaEmp=(jobs[0]&&jobs[0].g&&jobs[0].g.meta)||null;return atualizarEmpresaDoHolerite(metaEmp)}).then(function(){toast("Holerites publicados. Cada funcionário vê somente o dele.");uploadGroups=[];uploadBytes=null;return carregarTudo()}).catch(function(e){toast(e.message)}).finally(function(){var b=$("upPublicar");if(b)b.disabled=false})}
 function renderAssinados(){var el=$("tab-assinados");var html='<div class="card"><h2>Assinados / controle total</h2><p class="muted">A Stephanie/administração vê todos, baixa o PDF já assinado e confere assinatura, data e hora.</p><div class="grid"><div><label>Filtrar mês</label><input id="fltMes" type="month"></div><div><label>Buscar funcionário</label><input id="fltNome" placeholder="Nome"></div><div><label>Status</label><select id="fltStatus"><option value="">Todos</option><option value="assinado">Assinados</option><option value="pendente">Pendentes</option></select></div></div></div><div id="listaAdmin"></div>';el.innerHTML=html;["fltMes","fltNome","fltStatus"].forEach(function(id){$(id).oninput=renderListaAdmin});renderListaAdmin()}
 function renderListaAdmin(){var mes=$("fltMes").value,nome=norm($("fltNome").value),st=$("fltStatus").value;var lista=adminList.filter(function(h){return(!mes||h.competencia===mes)&&(!nome||norm(h.funcionario_nome).indexOf(nome)>=0)&&(!st||(st==="assinado"?!!h.assinado_em:!h.assinado_em))});var html='<div class="card">';if(!lista.length)html+='<p class="muted">Nenhum holerite neste filtro.</p>';else{html+="<table><tr><th>Funcionário</th><th>Mês / tipo</th><th>Status</th><th>Assinatura</th><th>Ações</th></tr>";lista.forEach(function(h){html+="<tr><td>"+esc(h.funcionario_nome)+"<br><span class=muted>"+esc(h.funcionario_login||"")+"</span></td><td>"+esc(mesLabel(h.competencia))+"<br>"+esc(h.tipo||"")+"</td><td>"+(h.assinado_em?'<span class="badge ok">Assinado</span><br>'+esc(new Date(h.assinado_em).toLocaleString("pt-BR")):'<span class="badge wait">Pendente</span>')+"</td><td>"+(h.assinatura_base64?'<img src="data:image/png;base64,'+h.assinatura_base64+'" style="width:150px;background:#fff;border-radius:8px" alt="Assinatura">':"—")+'</td><td><div class="row"><button class="btn2" data-ver="'+h.id+'">Ver</button><button class="btn" data-baixar="'+h.id+'">'+(h.assinado_em?"Baixar assinado":"Baixar PDF")+'</button><button class="btnDanger" data-excluir="'+h.id+'">Excluir</button></div></td></tr>'});html+="</table>"}html+="</div>";$("listaAdmin").innerHTML=html;Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-ver]"),function(b){b.onclick=function(){verPdf(b.dataset.ver)}});Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-baixar]"),function(b){b.onclick=function(){baixarPdf(b.dataset.baixar)}});Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-excluir]"),function(b){b.onclick=function(){if(!confirm("Excluir este holerite?"))return;var body=cred();body.p_id=b.dataset.excluir;rpc("holerite_admin_excluir",body).then(function(){toast("Holerite excluído.");return carregarTudo()}).catch(function(e){toast(e.message)})}})}
 function abrirAssinatura(id){sigTarget=id;sigDrawn=false;var c=$("sigCanvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);$("sigModal").classList.add("on")}
@@ -808,6 +838,7 @@ document.addEventListener("DOMContentLoaded",function(){
  $("pdfZoomOut").onclick=function(){ajustarZoomPdf(pdfPreview.zoom/1.25)};
  $("pdfZoomFit").onclick=function(){ajustarZoomPdf(1)};
  Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){b.onclick=function(){if(b.dataset.close==="tutorialModal"&&tutorialAudio&&!tutorialAudio.paused){tutorialAudio.pause();$("tutorialSpeak").textContent="Ouvir explicação"}$(b.dataset.close).classList.remove("on")}});
+ carregarEmpresaLocal();buscarEmpresaServidor().then(function(d){empresaContato=normalizarEmpresa(d);guardarEmpresaLocal();atualizarEmpresaTela()}).catch(function(){});
  var s=sessao();if(s){auth=s;entrarSistema()}
  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 });
