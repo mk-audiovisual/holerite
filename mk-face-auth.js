@@ -1,4 +1,4 @@
-/* MK Face Auth v2 — botão na tela de login — reconhecimento facial opcional, mantendo senha e permissões.
+/* MK Face Auth v3 — botão na tela de login, sem loop de mutação — reconhecimento facial opcional, mantendo senha e permissões.
    O rosto só libera, neste aparelho, a credencial que a própria pessoa cadastrou.
    Depois disso o login original do sistema é preenchido e acionado normalmente;
    nenhuma permissão é criada ou ampliada por este módulo. Foto não é salva. */
@@ -57,7 +57,11 @@ function decryptCredential(p){
 }
 function visible(el){
  if(!el)return false;var r=el.getBoundingClientRect(),st=getComputedStyle(el);
- return r.width>0&&r.height>0&&st.display!=='none'&&st.visibility!=='hidden'&&Number(st.opacity)!==0;
+ if(!(r.width>0&&r.height>0&&st.display!=='none'&&st.visibility!=='hidden'&&Number(st.opacity)!==0))return false;
+ for(var a=el.parentElement;a&&a!==document.body;a=a.parentElement){
+  if(getComputedStyle(a).display==='none')return false;
+ }
+ return true;
 }
 function passwordFields(){return Array.prototype.slice.call(document.querySelectorAll('input[type="password"]')).filter(function(el){return visible(el)&&!el.closest('#mkFacePanel')})}
 function loginPassword(){
@@ -197,16 +201,19 @@ function captureDescriptor(){
   return new Promise(function(resolve,reject){
    function attempt(){
     if(Date.now()-started>20000){stopCamera();reject(new Error('rosto não encontrado. Melhore a luz e tente novamente.'));return}
-    faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.45}))
+    faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.4}))
      .withFaceLandmarks().withFaceDescriptor().then(function(result){
       if(result&&result.descriptor){
        samples.push(Array.from(result.descriptor));
        setStatus('Rosto localizado. Mantenha-se parado por um instante…');
        if(samples.length>=2){
         var d=distance(samples[0],samples[1]);
-        stopCamera();
-        if(d>.55){reject(new Error('a leitura variou demais. Tente novamente com boa luz.'));return}
-        resolve(samples[0]);return;
+        if(d>.65){samples=[samples[1]];setStatus('Quase lá. Mantenha o rosto no centro, com boa luz…');}
+        else{
+         stopCamera();
+         var media=samples[0].map(function(v,i){return (v+samples[1][i])/2});
+         resolve(media);return;
+        }
        }
       }
       setTimeout(attempt,350);
@@ -214,7 +221,12 @@ function captureDescriptor(){
    }
    attempt();
   });
- }).catch(function(e){stopCamera();throw e});
+ }).catch(function(e){
+  stopCamera();
+  if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw new Error('câmera bloqueada neste aparelho. Permita a câmera para este site e tente de novo, ou entre com a senha.');
+  if(e&&e.name==='NotFoundError')throw new Error('nenhuma câmera encontrada neste aparelho. Entre com a senha.');
+  throw e;
+ });
 }
 function distance(a,b){
  var sum=0;for(var i=0;i<Math.min(a.length,b.length);i++){var d=a[i]-b[i];sum+=d*d}
@@ -224,7 +236,8 @@ function enroll(){
  var label=($('mkFaceLabel').value||'').trim();
  var login=($('mkFaceLogin').value||'').trim();
  var password=$('mkFacePassword').value||'';
- if(!password){setStatus('Informe a senha atual para vincular o rosto. A senha continuará funcionando normalmente.',true);return}
+ if(!login){setStatus('Digite o login para cadastrar o rosto. Use o mesmo login da tela de entrada.',true);var li=$('mkFaceLogin');if(li)li.focus();return}
+ if(!password){setStatus('Digite a senha atual para cadastrar o rosto. A senha continuará funcionando normalmente.',true);var pi=$('mkFacePassword');if(pi)pi.focus();return}
  if(!label)label=login||'Administrador';
  setBusy(true);
  captureDescriptor().then(function(descriptor){
@@ -245,7 +258,7 @@ function loginWithFace(){
  captureDescriptor().then(function(descriptor){
   var best=null,bestDistance=Infinity;
   list.forEach(function(p){var d=distance(descriptor,p.descriptor||[]);if(d<bestDistance){bestDistance=d;best=p}});
-  if(!best||bestDistance>.55)throw new Error('rosto não reconhecido. Use a senha ou tente novamente com boa luz.');
+  if(!best||bestDistance>.6)throw new Error('rosto não reconhecido. Use a senha ou tente novamente com boa luz.');
   setStatus('Rosto reconhecido: '+best.label+'. Entrando com as permissões do login cadastrado…');
   return decryptCredential(best).then(function(cred){
    if(!applyCredential(cred))closePanel();
@@ -272,7 +285,7 @@ function renderProfiles(){
 }
 function toast(text){
  var el=$('mkFaceToast');
- if(!el){el=document.createElement('div');el.id='mkFaceToast';el.style.cssText='position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:2147483646;background:#111827;color:#fff;border:1px solid #f5b301;border-radius:14px;padding:12px 16px;font:600 14px system-ui;max-width:min(92vw,460px);text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.45)';document.body.appendChild(el)}
+ if(!el){el=document.createElement('div');el.id='mkFaceToast';el.style.cssText='position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:#111827;color:#fff;border:1px solid #f5b301;border-radius:14px;padding:12px 16px;font:600 14px system-ui;max-width:min(92vw,460px);text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.45)';document.body.appendChild(el)}
  el.textContent=text;el.style.display='block';
  clearTimeout(el._t);el._t=setTimeout(function(){el.style.display='none'},6000);
 }
@@ -286,7 +299,9 @@ function openPanel(){
  if(cred.password&&!$('mkFacePassword').value)$('mkFacePassword').value=cred.password;
  if(cred.login&&!$('mkFaceLabel').value)$('mkFaceLabel').value=cred.login;
  p.style.display='flex';renderProfiles();
- setStatus(profiles().length?'Toque em “Entrar com o rosto” ou cadastre outra pessoa autorizada.':'Cadastre o rosto usando o login e a senha atuais. Depois, a senha fica como reserva.');
+ if(profiles().length)setStatus('Toque em “Entrar com o rosto” ou cadastre outra pessoa autorizada.');
+ else if(cred.login&&cred.password)setStatus('Login e senha conferidos da tela de entrada. Toque em “Cadastrar rosto neste aparelho” e olhe para a câmera.');
+ else setStatus('Primeiro digite login e senha na tela de entrada (ou nos campos abaixo) e depois toque em “Cadastrar rosto neste aparelho”.');
 }
 function excluded(){
  var q=location.search+location.hash;
@@ -302,27 +317,28 @@ function placeButton(){
  var submit=buttons.filter(function(b){var tx=((b.innerText||b.value||'')+' '+(b.id||'')).toLowerCase();return /(entrar|login|acessar|desbloquear|confirmar|continuar)/.test(tx)&&!/(rosto|facial|esqueci|nova senha|alterar|trocar|cancelar)/.test(tx)})[0];
  var anchor=submit||pw;
  if(box.parentNode!==anchor.parentNode||box.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',box);
- box.style.display='block';
- btn.innerHTML=profiles().length?'👤 Entrar com o rosto':'👤 Cadastrar rosto para entrar';
+ if(box.style.display!=='block')box.style.display='block';
+ var rotulo=profiles().length?'👤 Entrar com o rosto':'👤 Cadastrar rosto para entrar';
+ if(btn.textContent!==rotulo)btn.textContent=rotulo;
  return true;
 }
 function updateButton(){
  var btn=$('mkFaceButton'),box=$('mkFaceLoginBox');if(!btn)return;
- if(excluded()){if(box)box.style.display='none';btn.style.display='none';return}
- if(CFG.configOnly){if(box)box.style.display='none';btn.style.display='flex';btn.innerHTML='⚙';btn.title='Configurar rosto do administrador';return}
- btn.style.display='flex';
- if(!placeButton()&&box)box.style.display='none';
+ if(excluded()){if(box&&box.style.display!=='none')box.style.display='none';if(btn.style.display!=='none')btn.style.display='none';return}
+ if(CFG.configOnly){if(box&&box.style.display!=='none')box.style.display='none';if(btn.style.display!=='flex')btn.style.display='flex';if(btn.textContent!=='⚙')btn.textContent='⚙';btn.title='Configurar rosto do administrador';return}
+ if(btn.style.display!=='flex')btn.style.display='flex';
+ if(!placeButton()&&box&&box.style.display!=='none')box.style.display='none';
 }
 function build(){
  if($('mkFaceButton'))return;
  var style=document.createElement('style');
- style.textContent='#mkFaceLoginBox{display:none;margin:14px 0 4px;width:100%;box-sizing:border-box}#mkFaceLoginBox .mk-face-or{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#94a3b8;font:600 13px system-ui}#mkFaceLoginBox .mk-face-or:before,#mkFaceLoginBox .mk-face-or:after{content:"";height:1px;background:#475569;flex:1}#mkFaceButton{display:none;align-items:center;justify-content:center;gap:7px;width:100%;box-sizing:border-box;background:#111827;color:#f5b301;border:1px solid #f5b301;border-radius:13px;padding:13px 15px;font:800 15px system-ui;cursor:pointer;pointer-events:auto!important;touch-action:manipulation}#mkFaceConfigLink{display:block;margin:7px auto 0;background:none;border:0;color:#94a3b8;font:600 12px system-ui;cursor:pointer;padding:4px}body.mk-face-config-only #mkFaceButton{position:fixed;left:14px;bottom:14px;z-index:2147483645;width:42px;height:42px;border-radius:50%;padding:0;box-shadow:0 10px 28px rgba(0,0,0,.4)}#mkFacePanel{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px;box-sizing:border-box;font-family:system-ui}#mkFaceCard{width:min(460px,100%);max-height:94dvh;overflow:auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(245,179,1,.65);border-radius:22px;padding:18px;box-sizing:border-box}#mkFaceCard label{display:block;font-weight:700;margin:12px 0 5px}#mkFaceCard input{width:100%;box-sizing:border-box;border:1px solid #475569;background:#020617;color:#fff;border-radius:11px;padding:11px;font-size:16px}#mkFaceVideo{width:100%;aspect-ratio:4/3;object-fit:cover;background:#020617;border-radius:16px;transform:scaleX(-1)}';
+ style.textContent='#mkFaceLoginBox{display:none;margin:14px 0 4px;width:100%;box-sizing:border-box}#mkFaceLoginBox .mk-face-or{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#94a3b8;font:600 13px system-ui}#mkFaceLoginBox .mk-face-or:before,#mkFaceLoginBox .mk-face-or:after{content:"";height:1px;background:#475569;flex:1}#mkFaceButton{display:none;align-items:center;justify-content:center;gap:7px;width:100%;box-sizing:border-box;background:#111827;color:#f5b301;border:1px solid #f5b301;border-radius:13px;padding:13px 15px;font:800 15px system-ui;cursor:pointer;pointer-events:auto!important;touch-action:manipulation}#mkFaceConfigLink{pointer-events:auto!important;touch-action:manipulation;display:block;margin:7px auto 0;background:none;border:0;color:#94a3b8;font:600 12px system-ui;cursor:pointer;padding:4px}body.mk-face-config-only #mkFaceButton{position:fixed;left:14px;bottom:14px;z-index:2147483645;width:42px;height:42px;border-radius:50%;padding:0;box-shadow:0 10px 28px rgba(0,0,0,.4)}#mkFacePanel{position:fixed;inset:0;z-index:2147483647;pointer-events:auto;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px;box-sizing:border-box;font-family:system-ui}#mkFaceCard{width:min(460px,100%);max-height:94dvh;overflow:auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(245,179,1,.65);border-radius:22px;padding:18px;box-sizing:border-box}#mkFaceCard label{display:block;font-weight:700;margin:12px 0 5px}#mkFaceCard input{width:100%;box-sizing:border-box;pointer-events:auto!important;touch-action:manipulation;-webkit-user-select:text;user-select:text;border:1px solid #475569;background:#020617;color:#fff;border-radius:11px;padding:11px;font-size:16px}#mkFaceVideo{width:100%;aspect-ratio:4/3;object-fit:cover;background:#020617;border-radius:16px;transform:scaleX(-1)}';
  document.head.appendChild(style);
  if(CFG.configOnly)document.body.classList.add('mk-face-config-only');
- var box=document.createElement('div');box.id='mkFaceLoginBox';box.innerHTML='<div class="mk-face-or">ou</div>';
+ var box=$('mkFaceLoginBox')||document.createElement('div');box.id='mkFaceLoginBox';box.innerHTML='<div class="mk-face-or">ou</div>';
  var btn=document.createElement('button');btn.id='mkFaceButton';btn.type='button';btn.onclick=openPanel;box.appendChild(btn);
  var cfg=document.createElement('button');cfg.id='mkFaceConfigLink';cfg.type='button';cfg.textContent='⚙ Cadastrar ou remover rosto';cfg.onclick=openPanel;box.appendChild(cfg);
- document.body.appendChild(box);if(CFG.configOnly)document.body.appendChild(btn);
+ if(!box.parentNode)document.body.appendChild(box);if(CFG.configOnly)document.body.appendChild(btn);
  var panel=document.createElement('div');panel.id='mkFacePanel';
  panel.innerHTML='<div id="mkFaceCard" role="dialog" aria-modal="true" aria-label="Reconhecimento facial">'+
   '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;font-size:21px">👤 Reconhecimento facial</h2><button id="mkFaceClose" type="button" aria-label="Fechar" style="background:transparent;color:#fff;border:0;font-size:28px;cursor:pointer">×</button></div>'+
@@ -343,8 +359,17 @@ function build(){
  $('mkFaceLoginBtn').onclick=loginWithFace;
  panel.addEventListener('click',function(e){if(e.target===panel)closePanel()});
  updateButton();
- setInterval(updateButton,700);
- new MutationObserver(function(){updateButton()}).observe(document.body,{childList:true,subtree:true});
+ setInterval(updateButton,900);
+ var agendado=false;
+ new MutationObserver(function(muts){
+  var externo=muts.some(function(m){
+   var t=m.target;
+   return !(t&&t.closest&&t.closest('#mkFaceLoginBox,#mkFacePanel,#mkFaceToast'));
+  });
+  if(!externo||agendado)return;
+  agendado=true;
+  setTimeout(function(){agendado=false;updateButton()},60);
+ }).observe(document.body,{childList:true,subtree:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 window.MKFaceAuth={open:openPanel,profiles:function(){return profiles().map(function(p){return{id:p.id,label:p.label,login:p.login}})}};

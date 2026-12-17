@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v9</title>
+<title>Holerite MK/REP v10</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -29,26 +29,25 @@ label{display:block;font-weight:700;margin:10px 0 5px}input,select,textarea{widt
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #263349;padding:9px 7px;text-align:left;vertical-align:top}th{color:#f5d76e}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}.ok{background:#14532d;color:#bbf7d0}.wait{background:#713f12;color:#fde68a}.bad{background:#7f1d1d;color:#fecaca}
 .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.thumb{width:92px;border:1px solid #475569;border-radius:8px;background:#fff}
-#gate{position:fixed;inset:0;z-index:2147483646;background:#0b1220;display:flex;align-items:center;justify-content:center;padding:20px}
-#gate .box{width:100%;max-width:380px;background:#111a2e;border:1px solid #d4af37;border-radius:18px;padding:24px;text-align:center;box-shadow:0 12px 44px rgba(0,0,0,.6)}
-#gate h1{color:#f5d76e;margin:4px 0}#gate input{margin-bottom:10px}.err{color:#ff9a9a;min-height:20px;margin:6px 0}
+#gate{position:fixed;inset:0;z-index:2147483640;background:#0b1220;display:flex;align-items:flex-start;justify-content:center;padding:20px 20px calc(84px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
+#gate .box{margin:auto;width:100%;max-width:380px;position:relative;z-index:1;background:#111a2e;border:1px solid #d4af37;border-radius:18px;padding:24px;text-align:center;box-shadow:0 12px 44px rgba(0,0,0,.6)}
+#gate h1{color:#f5d76e;margin:4px 0}#gate input{margin-bottom:10px;position:relative;z-index:2;pointer-events:auto!important;touch-action:manipulation;-webkit-user-select:text;user-select:text}#gate button{position:relative;z-index:2;pointer-events:auto!important;touch-action:manipulation}.err{color:#ff9a9a;min-height:20px;margin:6px 0}
 .modal{position:fixed;inset:0;z-index:100;background:rgba(2,6,23,.88);display:none;align-items:center;justify-content:center;padding:14px}
 .modal.on{display:flex}.modal .box{background:#111a2e;border:1px solid #d4af37;border-radius:18px;padding:18px;width:min(920px,100%);max-height:94dvh;overflow:auto}
 .modal iframe{width:100%;height:68dvh;border:0;background:#fff;border-radius:10px}
 #sigCanvas{width:100%;height:220px;background:#fff;border-radius:12px;touch-action:none}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:200;background:#111827;border:1px solid #d4af37;color:#fff;border-radius:13px;padding:12px 16px;display:none;max-width:92vw;text-align:center;font-weight:700}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:200;background:#111827;border:1px solid #d4af37;color:#fff;border-radius:13px;padding:12px 16px;display:none;max-width:92vw;text-align:center;font-weight:700}
 footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-area-inset-bottom,0px));font-size:13px}
 /* v5: bolinha discreta do administrador — fixa na tela de login e dentro do
    sistema (acima do gate), sem chamar atenção do funcionário. */
-#adminGear{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid #475569;background:rgba(15,23,42,.82);color:#cbd5e1;font-size:20px;line-height:1;cursor:pointer;opacity:.72;box-shadow:0 6px 18px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0}
+#adminGear{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483645;width:44px;height:44px;border-radius:50%;border:1px solid #475569;background:rgba(15,23,42,.82);color:#cbd5e1;font-size:20px;line-height:1;cursor:pointer;opacity:.72;box-shadow:0 6px 18px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0}
 #adminGear:hover,#adminGear:focus-visible{opacity:1;border-color:#d4af37;color:#f5d76e;outline:none}
 #adminModal{z-index:2147483646}
 #adminModal .box{width:min(430px,100%)}
 #adminModal input{margin-bottom:10px}
-/* v9: rodapé sem sobreposição — rosto (esq.), engrenagem (dir.) e indicador
+/* v10: rosto inline no login; engrenagem (dir.) e indicador
    de sincronização empilhados acima, com espaço inferior reservado no
    conteúdo para nada ficar coberto ao rolar até o fim. */
-#mkFaceButton{left:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;padding:9px 13px!important;font-size:13px!important;max-width:calc(100vw - 84px)}
 #mk-sync-pill{left:12px!important;bottom:calc(66px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 84px)!important}
 #adminGear{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:42px;height:42px}
 .holerite-head{align-items:flex-start}.holerite-head .badge{white-space:normal;text-align:center;flex:0 1 auto}
@@ -130,13 +129,14 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v9</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v10</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
   <div class="err" id="loginErr"></div>
   <div id="loginOk" style="color:#7be495;min-height:20px;margin:6px 0"></div>
   <button class="btn" id="loginBtn" type="button" style="width:100%">Entrar</button>
+  <div id="mkFaceLoginBox"></div>
   <button class="btn2" id="changeBtn" type="button" style="width:100%;margin-top:10px">Trocar minha senha</button>
   <button class="btn2" id="forgotBtn" type="button" style="width:100%;margin-top:10px">Esqueci minha senha</button>
   <p class="muted" style="font-size:13px">Reconhecimento facial opcional neste aparelho, mantendo a senha como reserva.</p>
@@ -167,7 +167,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v9</span><div class="spacer"></div>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v10</span><div class="spacer"></div>
  <span id="who" class="muted"></span>
  <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
@@ -180,7 +180,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <section id="tab-funcionarios" style="display:none"></section>
  <section id="tab-assinados" style="display:none"></section>
 </main>
-<footer>v9 • Desenvolvido por Claudinho Maceió</footer>
+<footer>v10 • Desenvolvido por Claudinho Maceió</footer>
 <div class="modal" id="pdfModal"><div class="box"><div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" data-close="pdfModal">Fechar</button></div><iframe id="pdfFrame" title="Holerite em PDF"></iframe></div></div>
 <div class="modal" id="sigModal"><div class="box" style="width:min(640px,100%)">
  <h2 style="color:#f5d76e;margin-top:0">Assinar holerite</h2>
