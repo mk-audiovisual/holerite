@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v5</title>
+<title>Holerite MK/REP v4</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -38,13 +38,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 #sigCanvas{width:100%;height:220px;background:#fff;border-radius:12px;touch-action:none}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:200;background:#111827;border:1px solid #d4af37;color:#fff;border-radius:13px;padding:12px 16px;display:none;max-width:92vw;text-align:center;font-weight:700}
 footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}
-/* v5: bolinha discreta do administrador — fixa na tela de login e dentro do
-   sistema (acima do gate), sem chamar atenção do funcionário. */
-#adminGear{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483647;width:44px;height:44px;border-radius:50%;border:1px solid #475569;background:rgba(15,23,42,.82);color:#cbd5e1;font-size:20px;line-height:1;cursor:pointer;opacity:.72;box-shadow:0 6px 18px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0}
-#adminGear:hover,#adminGear:focus-visible{opacity:1;border-color:#d4af37;color:#f5d76e;outline:none}
-#adminModal{z-index:2147483646}
-#adminModal .box{width:min(430px,100%)}
-#adminModal input{margin-bottom:10px}
 @media(max-width:640px){table{font-size:13px}.thumb{width:64px}header h1{font-size:17px}}
 </style>
 </head>
@@ -123,7 +116,7 @@ footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v5</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v4</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -148,9 +141,8 @@ footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v5</span><div class="spacer"></div>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v4</span><div class="spacer"></div>
  <span id="who" class="muted"></span>
- <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
  <button class="btn2" id="logoutBtn" type="button">Sair</button>
 </header>
@@ -161,7 +153,7 @@ footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}
  <section id="tab-funcionarios" style="display:none"></section>
  <section id="tab-assinados" style="display:none"></section>
 </main>
-<footer>v5 • Desenvolvido por Claudinho Maceió</footer>
+<footer>v4 • Desenvolvido por Claudinho Maceió</footer>
 <div class="modal" id="pdfModal"><div class="box"><div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" data-close="pdfModal">Fechar</button></div><iframe id="pdfFrame" title="Holerite em PDF"></iframe></div></div>
 <div class="modal" id="sigModal"><div class="box" style="width:min(640px,100%)">
  <h2 style="color:#f5d76e;margin-top:0">Assinar holerite</h2>
@@ -177,32 +169,8 @@ footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}
   <li>Para assinar, toque em Assinar, desenhe a assinatura na tela e confirme.</li>
   <li>A administração cadastra funcionários, envia o PDF individual ou o PDF total, confere a separação por nome e CPF, os dados do recibo e só então publica.</li>
   <li>Na aba Assinados, a administração confere quem já assinou, com data e hora.</li>
-  <li>Administração (Stephanie/admin da Central): toque na bolinha de engrenagem discreta no canto inferior direito, na tela de login ou já dentro do sistema, e entre com o login e a senha da Central. Se um funcionário estiver logado, o sistema pede confirmação antes de trocar a sessão; depois dá para voltar para a sessão do funcionário ou sair.</li>
  </ol>
  <div class="row"><button class="btn" id="tutorialSpeak">Ouvir explicação</button><div class="spacer"></div><button class="btn2" data-close="tutorialModal">Fechar</button></div>
-</div></div>
-<button id="adminGear" type="button" title="Administrador" aria-label="Abrir acesso do administrador">⚙</button>
-<div class="modal" id="adminModal" role="dialog" aria-label="Acesso do administrador"><div class="box">
- <div id="adminConfirm" style="display:none">
-  <h2 style="color:#f5d76e;margin-top:0">⚙ Administrador</h2>
-  <p class="muted" id="adminConfirmTxt">Você está logado como funcionário. Entrar como administrador troca a sessão neste aparelho.</p>
-  <div class="row"><button class="btn2" data-close="adminModal">Cancelar</button><div class="spacer"></div><button class="btn" id="adminConfirmBtn">Continuar</button></div>
- </div>
- <div id="adminLoginBox" style="display:none">
-  <h2 style="color:#f5d76e;margin-top:0">⚙ Administrador</h2>
-  <p class="muted">Entre com o login e a senha da Central (Stephanie/administração) com o sistema Holerite liberado. Login de funcionário comum não entra aqui.</p>
-  <input id="adminLogin" type="text" placeholder="Login do administrador" autocomplete="username" autocapitalize="off">
-  <input id="adminPass" type="password" placeholder="Senha do administrador" autocomplete="current-password">
-  <div class="err" id="adminErr"></div>
-  <div class="row"><button class="btn2" data-close="adminModal">Cancelar</button><div class="spacer"></div><button class="btn" id="adminLoginBtn">Entrar como administrador</button></div>
- </div>
- <div id="adminPanelBox" style="display:none">
-  <h2 style="color:#f5d76e;margin-top:0">⚙ Painel do administrador</h2>
-  <p class="muted" id="adminPanelTxt"></p>
-  <p><button class="btn" id="adminIrPainelBtn" style="width:100%">Ir para o painel</button></p>
-  <p><button class="btn2" id="adminVoltarFuncBtn" style="width:100%;display:none">↩ Voltar para a sessão do funcionário</button></p>
-  <div class="row"><button class="btn2" data-close="adminModal">Fechar</button><div class="spacer"></div><button class="btnDanger" id="adminSairBtn">Sair</button></div>
- </div>
 </div></div>
 <div id="toast"></div>
 <script>window.MK_FACE_AUTH={system:"holerite",systemName:"Holerite MK/REP",alwaysShow:true}</script>
@@ -213,7 +181,6 @@ var APP="holerite";
 var SB_URL="https://pxgseazqbdsiqinrosio.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
 var SES_KEY="mk-sessao-holerite";
-var SES_FUNC_KEY="mk-sessao-holerite-funcionario-anterior"; /* v5: sessão do funcionário guardada ao trocar p/ admin */
 var auth=null, funcionarios=[], meus=[], adminList=[], uploadGroups=[], uploadBytes=null, uploadName="", sigTarget=null, sigDrawn=false;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -234,9 +201,9 @@ function bytesFromB64(b64){var bin=atob(b64),out=new Uint8Array(bin.length);for(
 function baixarBytes(bytes,nome){var url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));var a=document.createElement("a");a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000)}
 
 function podeAba(aba){if(!auth)return false;if(auth.tipo==="funcionario")return aba==="meus";if(auth.admin)return true;var a=auth.abas;if(!a||!a.length)return true;return a.indexOf(aba)>=0}
-function montarTabs(preferida){var defs=[["meus","Meus holerites"],["enviar","Enviar holerites"],["funcionarios","Funcionários e senhas"],["assinados","Assinados / controle"]];var vis=defs.filter(function(d){return podeAba(d[0])});var inicial=vis.length?vis[0][0]:"";if(preferida&&vis.some(function(d){return d[0]===preferida}))inicial=preferida;$("tabs").innerHTML=vis.map(function(d){return '<button type="button" data-tab="'+d[0]+'" class="'+(d[0]===inicial?"on":"")+'">'+d[1]+"</button>"}).join("");Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){b.onclick=function(){abrirTab(b.dataset.tab)}});if(inicial)abrirTab(inicial)}
+function montarTabs(){var defs=[["meus","Meus holerites"],["enviar","Enviar holerites"],["funcionarios","Funcionários e senhas"],["assinados","Assinados / controle"]];var vis=defs.filter(function(d){return podeAba(d[0])});$("tabs").innerHTML=vis.map(function(d,i){return '<button type="button" data-tab="'+d[0]+'" class="'+(i===0?"on":"")+'">'+d[1]+"</button>"}).join("");Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){b.onclick=function(){abrirTab(b.dataset.tab)}});if(vis.length)abrirTab(vis[0][0])}
 function abrirTab(tab){Array.prototype.forEach.call($("tabs").querySelectorAll("button"),function(b){b.classList.toggle("on",b.dataset.tab===tab)});["meus","enviar","funcionarios","assinados"].forEach(function(t){$("tab-"+t).style.display=t===tab?"":"none"});if(tab==="meus")renderMeus();if(tab==="enviar")renderEnviar();if(tab==="funcionarios")renderFuncionarios();if(tab==="assinados")renderAssinados()}
-function entrarSistema(preferida){$("gate").style.display="none";$("who").textContent=(auth.nome||auth.login)+" • "+(auth.tipo==="admin"?"Administração":"Funcionário");atualizarVoltarFunc();montarTabs(preferida);carregarTudo()}
+function entrarSistema(){$("gate").style.display="none";$("who").textContent=(auth.nome||auth.login)+" • "+(auth.tipo==="admin"?"Administração":"Funcionário");montarTabs();carregarTudo()}
 /* ===== Tempo real (v3, mantido na v4): polling 4s com a tela visível + focus/pageshow/
    visibility/online. Compara assinatura dos dados: só redesenha se mudou
    em outro aparelho. Se a pessoa está digitando, assinando, vendo PDF ou
@@ -250,7 +217,7 @@ function abaAtual(){var on=$("tabs").querySelector("button.on");return on?on.dat
 function campoPreenchido(id){var el=$(id);return !!(el&&String(el.value||"").trim())}
 function ocupadoSync(){
  if(window.__mkEditando&&window.__mkEditando())return true;
- if($("sigModal").classList.contains("on")||$("pdfModal").classList.contains("on")||$("tutorialModal").classList.contains("on")||$("adminModal").classList.contains("on"))return true;
+ if($("sigModal").classList.contains("on")||$("pdfModal").classList.contains("on")||$("tutorialModal").classList.contains("on"))return true;
  var tab=abaAtual();
  if(tab==="enviar"&&(uploadGroups.length||($("upFile")&&$("upFile").files&&$("upFile").files.length)))return true;
  if(tab==="funcionarios"&&(campoPreenchido("fNome")||campoPreenchido("fCpf")||campoPreenchido("fLogin")||campoPreenchido("fSenha")||campoPreenchido("fId")))return true;
@@ -315,87 +282,14 @@ window.addEventListener("focus",function(){if(auth){verificarTrava();sincronizar
 window.addEventListener("pageshow",function(){if(auth){verificarTrava();sincronizarHolerite(false)}});
 window.addEventListener("online",function(){if(auth){verificarTrava();sincronizarHolerite(false)}});
 document.addEventListener("visibilitychange",function(){if(auth&&!document.hidden)sincronizarHolerite(false)});
-var sistemaTravado=false;
-function verificarTrava(){return fetchT(SB_URL+"/rest/v1/sistemas?codigo=eq.holerite&select=travado",{headers:headers()},2500).then(function(r){return r.ok?r.json():[]}).then(function(rows){if(rows&&rows[0]&&rows[0].travado===true){sistemaTravado=true;localStorage.removeItem(SES_KEY);localStorage.removeItem(SES_FUNC_KEY);auth=null;$("adminModal").classList.remove("on");$("adminGear").style.display="none";$("gate").style.display="flex";$("gateLogin").style.display="none";$("gateForgot").style.display="none";$("gateLocked").style.display=""}return sistemaTravado}).catch(function(){return sistemaTravado})}
-function loginCentralFallback(login,hash){return fetchT(SB_URL+"/rest/v1/logins?login=eq."+encodeURIComponent(login)+"&select=login,senha_hash,sistemas,ativo,nome,admin,abas",{headers:headers()},6000).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(rows){var reg=rows&&rows[0];if(!reg||reg.ativo!==true||reg.senha_hash!==hash)return null;var sistemas=String(reg.sistemas||"").split(",").map(function(s){return s.trim()});if(!(reg.admin===true||login==="claudinho"||sistemas.indexOf("holerite")>=0))return null;var abas=null;if(reg.abas&&reg.abas.holerite)abas=reg.abas.holerite;return{ok:true,tipo:"admin",nome:reg.nome,login:login,admin:reg.admin===true||login==="claudinho",abas:abas,sqlPendente:true,sistemaHolerite:true}})}
+function verificarTrava(){fetchT(SB_URL+"/rest/v1/sistemas?codigo=eq.holerite&select=travado",{headers:headers()},2500).then(function(r){return r.ok?r.json():[]}).then(function(rows){if(rows&&rows[0]&&rows[0].travado===true){localStorage.removeItem(SES_KEY);$("gate").style.display="flex";$("gateLogin").style.display="none";$("gateForgot").style.display="none";$("gateLocked").style.display=""}}).catch(function(){})}
+function loginCentralFallback(login,hash){return fetchT(SB_URL+"/rest/v1/logins?login=eq."+encodeURIComponent(login)+"&select=login,senha_hash,sistemas,ativo,nome,admin,abas",{headers:headers()},6000).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(rows){var reg=rows&&rows[0];if(!reg||reg.ativo!==true||reg.senha_hash!==hash)return null;var sistemas=String(reg.sistemas||"").split(",").map(function(s){return s.trim()});if(!(reg.admin===true||login==="claudinho"||sistemas.indexOf("holerite")>=0))return null;var abas=null;if(reg.abas&&reg.abas.holerite)abas=reg.abas.holerite;return{ok:true,tipo:"admin",nome:reg.nome,login:login,admin:reg.admin===true||login==="claudinho",abas:abas,sqlPendente:true}})}
 function fazerLogin(){var login=($("loginUser").value||"").trim().toLowerCase(),senha=$("loginPass").value||"";if(!login||!senha){$("loginErr").textContent="Digite o login e a senha.";return}$("loginBtn").disabled=true;$("loginBtn").textContent="Entrando...";$("loginErr").textContent="";sha256hex(login+"|"+senha).then(function(hash){return rpc("holerite_validar",{p_login:login,p_hash:hash}).then(function(res){return{res:res,hash:hash}}).catch(function(e){return loginCentralFallback(login,hash).then(function(res){if(res)return{res:res,hash:hash};throw e})})}).then(function(x){if(!x.res||!x.res.ok)throw new Error("Login ou senha errados.");salvarSessao({login:login,nome:x.res.nome,tipo:x.res.tipo,admin:!!x.res.admin,abas:x.res.abas||null,funcionario_id:x.res.funcionario_id||null,hash:x.hash});entrarSistema();if(x.res.sqlPendente)toast("Entrei pela Central. Execute o SQL do Holerite no Supabase para liberar funcionários e PDFs.")}).catch(function(e){$("loginErr").textContent=e.message||"Não consegui entrar."}).finally(function(){$("loginBtn").disabled=false;$("loginBtn").textContent="Entrar"})}
 function mostrarRecuperacao(){$("gateLogin").style.display="none";$("gateForgot").style.display="";$("forgotLogin").value=($("loginUser").value||"").trim().toLowerCase();$("forgotErr").textContent="";setTimeout(function(){($("forgotLogin").value?$("forgotCpf"):$("forgotLogin")).focus()},50)}
 function voltarLogin(){$("gateForgot").style.display="none";$("gateLogin").style.display="";setTimeout(function(){$("loginUser").focus()},50)}
 function mascaraCpf(el){var d=digits(el.value).slice(0,11);el.value=d.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2")}
 function removerRostoLogin(login){try{var key="mk-face-auth-v1:holerite",lista=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(lista))localStorage.setItem(key,JSON.stringify(lista.filter(function(p){return String(p.login||"").trim().toLowerCase()!==login})))}catch(e){}}
-function recuperarSenhaCpf(){var login=($("forgotLogin").value||"").trim().toLowerCase(),cpf=digits($("forgotCpf").value),nova=$("forgotNewPass").value||"",nova2=$("forgotNewPass2").value||"";if(!login){$("forgotErr").textContent="Informe seu login.";return}if(cpf.length!==11){$("forgotErr").textContent="Informe o CPF cadastrado com 11 números.";return}if(nova.length<4){$("forgotErr").textContent="A nova senha precisa ter pelo menos 4 caracteres.";return}if(nova!==nova2){$("forgotErr").textContent="A nova senha repetida não confere.";return}$("forgotSaveBtn").disabled=true;$("forgotSaveBtn").textContent="Conferindo CPF...";$("forgotErr").textContent="";sha256hex(login+"|"+nova).then(function(hash){return rpc("holerite_recuperar_senha_cpf",{p_login:login,p_cpf:cpf,p_hash_novo:hash})}).then(function(){localStorage.removeItem(SES_KEY);localStorage.removeItem(SES_FUNC_KEY);removerRostoLogin(login);$("forgotCpf").value="";$("forgotNewPass").value="";$("forgotNewPass2").value="";$("loginUser").value=login;$("loginPass").value="";$("loginErr").textContent="";$("loginOk").textContent="Senha redefinida pelo CPF. Entre com a nova senha. Se tinha rosto cadastrado neste aparelho, cadastre de novo com a nova senha.";voltarLogin();setTimeout(function(){$("loginPass").focus()},80)}).catch(function(e){var m=e.message||"Não consegui redefinir a senha.";if(/holerite_recuperar_senha_cpf|function|schema cache/i.test(m))m="A recuperação por CPF ainda não foi liberada no servidor. Peça para a Stephanie trocar sua senha.";$("forgotErr").textContent=m}).finally(function(){$("forgotSaveBtn").disabled=false;$("forgotSaveBtn").textContent="Definir nova senha"})}
-/* ===== v5 bolinha do administrador =====
-   Engrenagem discreta fixa (login e dentro) abre o acesso do administrador
-   no mesmo sistema: login/senha da Central (Stephanie/admin), validado pela
-   mesma RPC holerite_validar — tipo admin só sai para login da Central com
-   admin=true ou sistema holerite liberado (abas do holerite respeitadas em
-   podeAba). Funcionário comum (tipo funcionario) é recusado aqui e a sessão
-   dele não muda. Se já há funcionário logado, pede confirmação, guarda a
-   sessão dele e troca; dá para voltar para ela ou sair. */
-function sessaoFuncionarioAnterior(){try{var s=JSON.parse(localStorage.getItem(SES_FUNC_KEY)||"null");return s&&s.tipo==="funcionario"&&s.exp>Date.now()?s:null}catch(e){return null}}
-function atualizarVoltarFunc(){var b=$("voltarFuncBtn");if(b)b.style.display=(auth&&auth.tipo==="admin"&&sessaoFuncionarioAnterior())?"":"none"}
-function limparDadosSessao(){funcionarios=[];meus=[];adminList=[];uploadGroups=[];uploadBytes=null;uploadName="";sigTarget=null;dadosPendentes=null;syncHash={funcionarios:"",adminList:"",meus:""}}
-function mostrarAdminEstado(estado){["adminConfirm","adminLoginBox","adminPanelBox"].forEach(function(id){$(id).style.display=id===estado?"":"none"});$("adminModal").classList.add("on")}
-function primeiraAbaAdmin(){var ordem=["enviar","funcionarios","assinados","meus"];for(var i=0;i<ordem.length;i++)if(podeAba(ordem[i]))return ordem[i];return "meus"}
-function abrirAdmin(){
- verificarTrava().then(function(travado){
-  if(travado||sistemaTravado){toast("Sistema travado pelo administrador na Central.");return}
-  if(auth&&auth.tipo==="admin"){
-   $("adminPanelTxt").textContent="Você já está como administrador: "+(auth.nome||auth.login)+". As abas liberadas para você na Central aparecem no painel.";
-   $("adminVoltarFuncBtn").style.display=sessaoFuncionarioAnterior()?"":"none";
-   mostrarAdminEstado("adminPanelBox");return;
-  }
-  if(auth&&auth.tipo==="funcionario"){
-   $("adminConfirmTxt").textContent="Você está logado como funcionário ("+(auth.nome||auth.login)+"). Entrar como administrador troca a sessão neste aparelho; a sessão do funcionário fica guardada para voltar depois, sem precisar digitar a senha dele de novo.";
-   mostrarAdminEstado("adminConfirm");return;
-  }
-  $("adminErr").textContent="";mostrarAdminEstado("adminLoginBox");
-  setTimeout(function(){($("adminLogin").value?$("adminPass"):$("adminLogin")).focus()},60);
- });
-}
-function validarAdminCentral(login,senha){
- return sha256hex(login+"|"+senha).then(function(hash){
-  return rpc("holerite_validar",{p_login:login,p_hash:hash}).then(function(res){return{res:res,hash:hash}})
-   .catch(function(e){return loginCentralFallback(login,hash).then(function(res){if(res)return{res:res,hash:hash};if(/holerite_validar|function|schema cache/i.test(e.message||""))throw new Error("Login ou senha errados, ou este login da Central não tem o sistema Holerite liberado.");throw e})});
- }).then(function(x){
-  var res=x.res;
-  if(!res||!res.ok)throw new Error("Login ou senha errados.");
-  if(res.tipo!=="admin")throw new Error("Este login é de funcionário comum e não entra como administrador. Use o login da Central (Stephanie/administração).");
-  if(res.sistemaHolerite===false)throw new Error("Este login da Central não tem o sistema Holerite liberado.");
-  if(!res.admin&&Array.isArray(res.abas)&&res.abas.length&&!res.abas.some(function(a){return["enviar","funcionarios","assinados"].indexOf(a)>=0}))
-   throw new Error("Este login não tem nenhuma aba de administração do Holerite liberada na Central.");
-  return x;
- });
-}
-function entrarAdmin(){
- var login=($("adminLogin").value||"").trim().toLowerCase(),senha=$("adminPass").value||"";
- if(!login||!senha){$("adminErr").textContent="Digite o login e a senha do administrador.";return}
- $("adminLoginBtn").disabled=true;$("adminLoginBtn").textContent="Conferindo...";$("adminErr").textContent="";
- verificarTrava().then(function(travado){
-  if(travado||sistemaTravado)throw new Error("Sistema travado pelo administrador na Central.");
-  return validarAdminCentral(login,senha);
- }).then(function(x){
-  if(auth&&auth.tipo==="funcionario")localStorage.setItem(SES_FUNC_KEY,JSON.stringify(auth));
-  limparDadosSessao();
-  salvarSessao({login:login,nome:x.res.nome,tipo:"admin",admin:!!x.res.admin,abas:x.res.abas||null,funcionario_id:null,hash:x.hash});
-  $("adminPass").value="";$("adminModal").classList.remove("on");
-  entrarSistema(primeiraAbaAdmin());
-  toast("Painel do administrador aberto"+(sessaoFuncionarioAnterior()?" — use Voltar funcionário para retornar à sessão dele.":"."));
-  if(x.res.sqlPendente)toast("Entrei pela Central. Execute o SQL do Holerite no Supabase para liberar funcionários e PDFs.");
- }).catch(function(e){$("adminErr").textContent=e.message||"Não consegui entrar como administrador."})
- .finally(function(){$("adminLoginBtn").disabled=false;$("adminLoginBtn").textContent="Entrar como administrador"});
-}
-function voltarFuncionario(){
- var s=sessaoFuncionarioAnterior();
- if(!s){localStorage.removeItem(SES_FUNC_KEY);atualizarVoltarFunc();toast("A sessão do funcionário expirou. Saia e entre com o login dele.");return}
- limparDadosSessao();
- auth=s;localStorage.setItem(SES_KEY,JSON.stringify(s));localStorage.removeItem(SES_FUNC_KEY);
- $("adminModal").classList.remove("on");
- entrarSistema("meus");
- toast("Voltou para a sessão do funcionário "+(s.nome||s.login)+".");
-}
-function sairSistema(){localStorage.removeItem(SES_KEY);localStorage.removeItem(SES_FUNC_KEY);location.reload()}
-
+function recuperarSenhaCpf(){var login=($("forgotLogin").value||"").trim().toLowerCase(),cpf=digits($("forgotCpf").value),nova=$("forgotNewPass").value||"",nova2=$("forgotNewPass2").value||"";if(!login){$("forgotErr").textContent="Informe seu login.";return}if(cpf.length!==11){$("forgotErr").textContent="Informe o CPF cadastrado com 11 números.";return}if(nova.length<4){$("forgotErr").textContent="A nova senha precisa ter pelo menos 4 caracteres.";return}if(nova!==nova2){$("forgotErr").textContent="A nova senha repetida não confere.";return}$("forgotSaveBtn").disabled=true;$("forgotSaveBtn").textContent="Conferindo CPF...";$("forgotErr").textContent="";sha256hex(login+"|"+nova).then(function(hash){return rpc("holerite_recuperar_senha_cpf",{p_login:login,p_cpf:cpf,p_hash_novo:hash})}).then(function(){localStorage.removeItem(SES_KEY);removerRostoLogin(login);$("forgotCpf").value="";$("forgotNewPass").value="";$("forgotNewPass2").value="";$("loginUser").value=login;$("loginPass").value="";$("loginErr").textContent="";$("loginOk").textContent="Senha redefinida pelo CPF. Entre com a nova senha. Se tinha rosto cadastrado neste aparelho, cadastre de novo com a nova senha.";voltarLogin();setTimeout(function(){$("loginPass").focus()},80)}).catch(function(e){var m=e.message||"Não consegui redefinir a senha.";if(/holerite_recuperar_senha_cpf|function|schema cache/i.test(m))m="A recuperação por CPF ainda não foi liberada no servidor. Peça para a Stephanie trocar sua senha.";$("forgotErr").textContent=m}).finally(function(){$("forgotSaveBtn").disabled=false;$("forgotSaveBtn").textContent="Definir nova senha"})}
 function renderMeus(){var el=$("tab-meus");var lista=meus.slice().sort(function(a,b){return String(b.competencia).localeCompare(String(a.competencia))});var html='<div class="card"><h2>Meus holerites</h2><p class="muted">Aqui aparecem somente os seus holerites. Você pode ver, baixar o PDF e assinar na tela. Depois de assinado, o PDF baixado já sai com a sua assinatura no local da declaração do recibo.</p>';
  if(auth.tipo==="funcionario"){html+='<div class="grid"><div><label>Senha antiga</label><input id="oldPass" type="password" autocomplete="current-password"></div><div><label>Nova senha</label><input id="newPass" type="password" autocomplete="new-password"></div><div><label>Repita a nova senha</label><input id="newPass2" type="password" autocomplete="new-password"></div></div><p><button class="btn2" id="changePassBtn">Trocar minha senha</button></p>'}
  html+="</div>";
@@ -610,18 +504,9 @@ document.addEventListener("DOMContentLoaded",function(){
  $("forgotNewPass2").addEventListener("keydown",function(e){if(e.key==="Enter")recuperarSenhaCpf()});
  $("loginUser").addEventListener("keydown",function(e){if(e.key==="Enter")$("loginPass").focus()});
  $("loginPass").addEventListener("keydown",function(e){if(e.key==="Enter")fazerLogin()});
- $("logoutBtn").onclick=sairSistema;
- $("adminGear").onclick=abrirAdmin;
- $("adminConfirmBtn").onclick=function(){$("adminErr").textContent="";mostrarAdminEstado("adminLoginBox");setTimeout(function(){$("adminLogin").focus()},60)};
- $("adminLoginBtn").onclick=entrarAdmin;
- $("adminLogin").addEventListener("keydown",function(e){if(e.key==="Enter")$("adminPass").focus()});
- $("adminPass").addEventListener("keydown",function(e){if(e.key==="Enter")entrarAdmin()});
- $("adminIrPainelBtn").onclick=function(){$("adminModal").classList.remove("on");abrirTab(primeiraAbaAdmin())};
- $("adminVoltarFuncBtn").onclick=voltarFuncionario;
- $("adminSairBtn").onclick=sairSistema;
- $("voltarFuncBtn").onclick=voltarFuncionario;
+ $("logoutBtn").onclick=function(){localStorage.removeItem(SES_KEY);location.reload()};
  $("tutorialBtn").onclick=function(){$("tutorialModal").classList.add("on")};
- $("tutorialSpeak").onclick=function(){try{var u=new SpeechSynthesisUtterance("Entre com o login e a senha criados para você. Se esquecer a senha, toque em Esqueci minha senha, informe o login e o CPF cadastrado e defina uma nova senha. Na aba Meus holerites, veja ou baixe o PDF do mês. Para assinar, toque em Assinar, desenhe a assinatura na tela e confirme. Depois de assinado, o PDF baixado já sai com a assinatura. A administração cadastra funcionários, envia o PDF individual ou o PDF total, confere a separação e os dados do recibo e publica. A assinatura sai no local da declaração do recibo. A administração entra pela bolinha de engrenagem no canto inferior direito, com o login da Central.");u.lang="pt-BR";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("Narração não disponível neste aparelho.")}};
+ $("tutorialSpeak").onclick=function(){try{var u=new SpeechSynthesisUtterance("Entre com o login e a senha criados para você. Se esquecer a senha, toque em Esqueci minha senha, informe o login e o CPF cadastrado e defina uma nova senha. Na aba Meus holerites, veja ou baixe o PDF do mês. Para assinar, toque em Assinar, desenhe a assinatura na tela e confirme. Depois de assinado, o PDF baixado já sai com a assinatura. A administração cadastra funcionários, envia o PDF individual ou o PDF total, confere a separação e os dados do recibo e publica. A assinatura sai no local da declaração do recibo.");u.lang="pt-BR";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("Narração não disponível neste aparelho.")}};
  Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){b.onclick=function(){$(b.dataset.close).classList.remove("on")}});
  var s=sessao();if(s){auth=s;entrarSistema()}
  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
