@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v19</title>
+<title>Holerite MK/REP v20</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -145,7 +145,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v19</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v20</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -183,7 +183,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v19</span><div class="spacer"></div>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v20</span><div class="spacer"></div>
  <span id="who" class="muted"></span><div id="empresaCabecalho" class="empresa-info"></div>
  <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
@@ -197,7 +197,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <section id="tab-assinados" style="display:none"></section>
  <section id="tab-empresa" style="display:none"></section>
 </main>
-<footer><div id="empresaRodape"></div>v19 • Desenvolvido por Claudinho Maceió</footer>
+<footer><div id="empresaRodape"></div>v20 • Desenvolvido por Claudinho Maceió</footer>
 <div class="modal" id="pdfModal" role="dialog" aria-modal="true" aria-label="Prévia do holerite em PDF"><div class="box pdf-box">
  <div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" id="pdfCloseBtn" type="button">Fechar</button></div>
  <div id="pdfEmpresa" class="empresa-info"></div>
@@ -229,7 +229,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
   <li>Entre com o login e a senha criados para você. Para trocar a senha, use Trocar minha senha na tela de entrada. Se esquecer a senha, toque em Esqueci minha senha, informe login e CPF cadastrado e defina uma nova senha.</li>
   <li>Na aba Meus holerites, selecione o mês desejado — o mês atual ou o último publicado abre primeiro, e os meses anteriores ficam salvos no histórico — e toque em Ver ou Baixar PDF.</li>
   <li>Para assinar, toque em Assinar, desenhe a assinatura na tela e confirme.</li>
-  <li>A administração cadastra funcionários, envia o PDF individual ou o PDF total, confere a separação por nome e CPF, os dados do recibo e só então publica.</li>
+  <li>A administração cadastra funcionários, envia o PDF individual ou o PDF total, confere a separação por nome e CPF e os dados do recibo; quem ainda não existe é cadastrado automaticamente já ao ler o PDF, e só então publica os holerites.</li>
   <li>Na aba Assinados, a administração confere quem já assinou, com data e hora.</li>
   <li>Na aba Empresa e contato, a administração confere a empresa, o CNPJ e o endereço lidos do holerite e edita telefone, WhatsApp e e-mail de contato. O funcionário somente visualiza.</li>
   <li>Administração (Stephanie/admin da Central): toque na bolinha de engrenagem discreta no canto inferior direito, na tela de login ou já dentro do sistema, e entre com o login e a senha da Central. Se um funcionário estiver logado, o sistema pede confirmação antes de trocar a sessão; depois dá para voltar para a sessão do funcionário ou sair.</li>
@@ -957,7 +957,7 @@ function renderFuncionarios(){var el=$("tab-funcionarios");var html='<div class=
 function salvarFuncionario(){var id=$("fId").value||null,nome=$("fNome").value.trim(),cpf=digits($("fCpf").value),login=loginChave($("fLogin").value),senha=$("fSenha").value;if(!nome||!login){toast("Informe nome e login.");return}if(cpf.length!==11){toast("Informe o CPF com 11 números. Ele é usado se o funcionário esquecer a senha.");return}var conflito=conflitoDuplicado(id,cpf,login);if(conflito){avisoDuplicado();toast(conflito.msg);var campo=$(conflito.campo);if(campo)campo.focus();return}if(!id&&senha.length<4){toast("Crie uma senha com pelo menos 4 caracteres.");return}salvarFuncionarioDados(id,nome,cpf,login,senha,true)}
 function salvarFuncionarioDados(id,nome,cpf,login,senha,ativo){var p=senha?sha256hex(login+"|"+senha):Promise.resolve("");p.then(function(hash){var body=cred();body.p_id=id;body.p_nome=nome;body.p_cpf=cpf||null;body.p_login_func=login;body.p_senha_hash=hash;body.p_ativo=ativo;return rpc("holerite_admin_salvar_funcionario",body)}).then(function(){toast(senha?"Funcionário salvo e senha definida.":"Funcionário salvo.");return carregarTudo()}).catch(function(e){toast(e.message)})}
 function opcoesFuncionarios(sel,auto){return '<option value="">Selecione o funcionário</option>'+(auto?'<option value="__auto__"'+(sel==='__auto__'?' selected':'')+'>Cadastrar automaticamente pelo PDF</option>':'')+funcionarios.filter(function(f){return f.ativo}).map(function(f){return '<option value="'+f.id+'"'+(f.id===sel?" selected":"")+">"+esc(f.nome)+"</option>"}).join("")}
-function renderEnviar(){var el=$("tab-enviar");el.innerHTML='<div class="card"><h2>Enviar holerites</h2><p class="muted">Envie o PDF de um funcionário ou o PDF total com todos. No PDF total, o sistema reconhece o recibo de pagamento (empresa, código, CBO, função, CPF, PIS, CTPS, admissão, mês, rubricas, totais, líquido e bases), separa por nome/CPF e mostra a conferência. Quem ainda não existe é cadastrado automaticamente ao publicar, sem senha conhecida, aguardando a Stephanie definir ou o funcionário recuperar pelo CPF. Nada é publicado antes de você conferir e tocar em publicar.</p><div class="grid"><div><label>Modo</label><select id="upModo"><option value="total">PDF total com todos</option><option value="individual">PDF individual</option></select></div><div id="upFuncWrap" style="display:none"><label>Funcionário</label><select id="upFunc">'+opcoesFuncionarios("__auto__",true)+'</select></div><div><label>Mês do holerite</label><input id="upMes" type="month" value="'+mesAtual()+'"></div><div><label>Tipo</label><select id="upTipo"><option>Mensal</option><option>Férias</option><option>13º salário</option><option>Adiantamento</option><option>Rescisão</option><option>Outro</option></select></div><div><label>Arquivo PDF</label><input id="upFile" type="file" accept="application/pdf"></div></div><p class="row"><button class="btn" id="upAnalisar">Ler e separar PDF</button><span class="muted" id="upStatus"></span></p></div><div id="upConferencia"></div>';
+function renderEnviar(){var el=$("tab-enviar");el.innerHTML='<div class="card"><h2>Enviar holerites</h2><p class="muted">Envie o PDF de um funcionário ou o PDF total com todos. No PDF total, o sistema reconhece o recibo de pagamento (empresa, código, CBO, função, CPF, PIS, CTPS, admissão, mês, rubricas, totais, líquido e bases), separa por nome/CPF e mostra a conferência. Quem ainda não existe é cadastrado automaticamente já ao ler e separar o PDF (nome e CPF), sem esperar publicar e sem senha conhecida, aguardando a Stephanie definir ou o funcionário recuperar pelo CPF. Quem já existe não duplica. Publicar só disponibiliza o holerite para o funcionário: nada é publicado antes de você conferir e tocar em publicar.</p><div class="grid"><div><label>Modo</label><select id="upModo"><option value="total">PDF total com todos</option><option value="individual">PDF individual</option></select></div><div id="upFuncWrap" style="display:none"><label>Funcionário</label><select id="upFunc">'+opcoesFuncionarios("__auto__",true)+'</select></div><div><label>Mês do holerite</label><input id="upMes" type="month" value="'+mesAtual()+'"></div><div><label>Tipo</label><select id="upTipo"><option>Mensal</option><option>Férias</option><option>13º salário</option><option>Adiantamento</option><option>Rescisão</option><option>Outro</option></select></div><div><label>Arquivo PDF</label><input id="upFile" type="file" accept="application/pdf"></div></div><p class="row"><button class="btn" id="upAnalisar">Ler e separar PDF</button><span class="muted" id="upStatus"></span></p></div><div id="upConferencia"></div>';
  $("upModo").onchange=function(){$("upFuncWrap").style.display=this.value==="individual"?"":"none"};
  $("upAnalisar").onclick=analisarPdf;
  if(uploadGroups.length)renderConferencia();
@@ -965,7 +965,57 @@ function renderEnviar(){var el=$("tab-enviar");el.innerHTML='<div class="card"><
 
 function loginDoNome(nome,ocupados){var partes=norm(nome).split(" ").filter(function(t){return t.length>1&&["de","da","do","das","dos"].indexOf(t)<0});var base=partes.length?(partes[0]+(partes.length>1?"."+partes[partes.length-1]:"")):"funcionario";base=base.replace(/[^a-z0-9.]/g,"").slice(0,40)||"funcionario";var login=base,n=2;while(ocupados[login]){login=base+n;n++}ocupados[login]=true;return login}
 function prepararAutomatico(g,ocupados){var nome=g.meta&&g.meta.colaborador?String(g.meta.colaborador).trim():"",cpf=digits(g.meta&&g.meta.cpf);if(!nome||cpf.length!==11)return null;return{nome:nome,cpf:cpf,login:loginDoNome(nome,ocupados)}}
-function cadastrarAutomatico(auto){var existenteCpf=donoDoCpf(auto.cpf,null);if(existenteCpf)return Promise.resolve(existenteCpf.id);var loginAuto=loginChave(auto.login)||"funcionario",baseLogin=loginAuto,nLogin=2;while(donoDoLogin(loginAuto,null)){loginAuto=baseLogin+nLogin;nLogin++}auto=Object.assign({},auto,{login:loginAuto});var body=cred();body.p_nome=auto.nome;body.p_cpf=digits(auto.cpf);body.p_login_sugerido=auto.login;return rpc("holerite_admin_cadastrar_automatico",body).then(function(r){if(!r||!r.id)throw new Error("Não consegui cadastrar automaticamente "+auto.nome+". Execute o SQL v15/v18 no Supabase.");if(r.criado&&!novosAutomaticos.some(function(n){return n.id===r.id}))novosAutomaticos.push({id:r.id,nome:auto.nome,login:r.login||auto.login});if(!funcionarios.some(function(f){return f.id===r.id}))funcionarios.push({id:r.id,nome:auto.nome,cpf:auto.cpf,login:r.login||auto.login,ativo:true,aguardando_senha:!!r.aguardando_senha});return r.id})}
+function cadastrarAutomaticoDetalhe(auto){var existenteCpf=donoDoCpf(auto.cpf,null);if(existenteCpf)return Promise.resolve({id:existenteCpf.id,criado:false,nome:existenteCpf.nome,login:existenteCpf.login,aguardando_senha:!!existenteCpf.aguardando_senha});var loginAuto=loginChave(auto.login)||"funcionario",baseLogin=loginAuto,nLogin=2;while(donoDoLogin(loginAuto,null)){loginAuto=baseLogin+nLogin;nLogin++}auto=Object.assign({},auto,{login:loginAuto});var body=cred();body.p_nome=auto.nome;body.p_cpf=digits(auto.cpf);body.p_login_sugerido=auto.login;return rpc("holerite_admin_cadastrar_automatico",body).then(function(r){if(!r||!r.id)throw new Error("Não consegui cadastrar automaticamente "+auto.nome+". Execute o SQL v15/v18 no Supabase.");if(r.criado&&!novosAutomaticos.some(function(n){return n.id===r.id}))novosAutomaticos.push({id:r.id,nome:auto.nome,login:r.login||auto.login});var jaLocal=funcionarios.find(function(f){return f.id===r.id});if(!jaLocal)funcionarios.push({id:r.id,nome:auto.nome,cpf:auto.cpf,login:r.login||auto.login,ativo:true,aguardando_senha:!!r.aguardando_senha});return{id:r.id,criado:!!r.criado,nome:(jaLocal&&jaLocal.nome)||auto.nome,login:r.login||auto.login,aguardando_senha:!!r.aguardando_senha}})}
+function cadastrarAutomatico(auto){return cadastrarAutomaticoDetalhe(auto).then(function(r){return r.id})}
+/* ===== v20: cadastrar JA AO LER E SEPARAR (sem esperar publicar) =====
+   Pedido dele 17/12: leu o PDF total (21 recibos) e ninguem foi cadastrado,
+   porque a v15-v19 so cadastrava no Publicar. Agora, terminada a leitura,
+   cada recibo com nome+CPF de quem ainda nao existe e cadastrado na hora
+   (RPC v15/v18, idempotente por CPF, sem senha conhecida/aguardando senha),
+   o grupo ja fica vinculado ao funcionario real e a conferencia mostra quem
+   foi cadastrado agora, quem ja existia e quem deu erro/sem identificacao.
+   Ler o mesmo PDF de novo nao duplica: CPF ja cadastrado devolve a pessoa. */
+var resultadoCadastroAoLer=null;
+function cadastrarGruposAoLer(){
+ var resumo={novos:[],existentes:[],erros:[],semIdentificacao:0};
+ var porCpf={};
+ var seq=Promise.resolve();
+ uploadGroups.forEach(function(g){
+  if(g.automatico&&digits(g.automatico.cpf).length===11){
+   var cpf=digits(g.automatico.cpf);
+   seq=seq.then(function(){
+    if(!porCpf[cpf])porCpf[cpf]=cadastrarAutomaticoDetalhe(g.automatico);
+    return porCpf[cpf].then(function(r){
+     g.funcionario_id=r.id;g.publicar=true;g.score=Math.max(g.score||0,90);
+     g.cadastroAoLer={status:r.criado?"novo":"existente",nome:r.nome,login:r.login,aguardando_senha:r.aguardando_senha};
+     var lista=r.criado?resumo.novos:resumo.existentes;
+     if(!lista.some(function(x){return x.id===r.id}))lista.push({id:r.id,nome:r.nome,login:r.login});
+    }).catch(function(e){
+     g.funcionario_id="__auto__";
+     g.cadastroAoLer={status:"erro",nome:g.automatico.nome,login:g.automatico.login,msg:e.message||String(e)};
+     if(!resumo.erros.some(function(x){return x.nome===g.automatico.nome}))resumo.erros.push({nome:g.automatico.nome,msg:e.message||String(e)});
+    });
+   });
+  }else if(g.funcionario_id&&g.funcionario_id!=="__auto__"){
+   var f=funcionarioPorId(g.funcionario_id);
+   g.cadastroAoLer={status:"existente",nome:f?f.nome:g.detectado,login:f?f.login:""};
+   if(f&&!resumo.existentes.some(function(x){return x.id===f.id}))resumo.existentes.push({id:f.id,nome:f.nome,login:f.login});
+  }else{
+   g.cadastroAoLer={status:"sem-identificacao",nome:g.detectado||"Não identificado",login:""};
+   resumo.semIdentificacao++;
+  }
+ });
+ return seq.then(function(){resultadoCadastroAoLer=resumo;return resumo});
+}
+function textoCadastroAoLer(r){
+ if(!r)return"";
+ var partes=[];
+ if(r.novos.length)partes.push(r.novos.length+" funcionário(s) cadastrado(s) automaticamente ao ler");
+ if(r.existentes.length)partes.push(r.existentes.length+" já cadastrado(s), sem duplicar");
+ if(r.semIdentificacao)partes.push(r.semIdentificacao+" recibo(s) sem nome/CPF legível (selecione manualmente)");
+ if(r.erros.length)partes.push(r.erros.length+" erro(s) ao cadastrar: "+r.erros.slice(0,3).map(function(e){return e.nome}).join(", "));
+ return partes.join(" • ")+(partes.length?".":"");
+}
 
 /* ===== v16: cadastrar todos dos holerites JÁ lançados =====
    A v15 só cadastrava na importação nova. Holerite já lançado sempre tem
@@ -1122,12 +1172,18 @@ function analisarPdf(){var file=$("upFile").files[0];if(!file){toast("Selecione 
   }
   var comMes=uploadGroups.find(function(g){return g.competencia});
   if(comMes)$("upMes").value=comMes.competencia;
-  $("upStatus").textContent=paginas.length+" página(s) lida(s), "+uploadGroups.length+" recibo(s). Confira nome, CPF, mês e valores antes de publicar.";
-  renderConferencia();
+  $("upStatus").textContent=paginas.length+" página(s) lida(s), "+uploadGroups.length+" recibo(s). Cadastrando automaticamente quem ainda não existe...";
+  return cadastrarGruposAoLer().then(function(resumo){
+   $("upStatus").textContent=paginas.length+" página(s) lida(s), "+uploadGroups.length+" recibo(s). "+textoCadastroAoLer(resumo)+" Confira nome, CPF, mês e valores antes de publicar.";
+   if(resumo.novos.length)toast(resumo.novos.length+" funcionário(s) cadastrado(s) automaticamente ao ler o PDF, aguardando senha: "+resumo.novos.map(function(n){return n.nome+" ("+n.login+")"}).join(", ")+".");
+   else if(resumo.erros.length)toast("Não consegui cadastrar automaticamente: "+resumo.erros.map(function(e){return e.nome}).join(", ")+". Veja a conferência.");
+   renderConferencia();
+  });
  }).catch(function(e){$("upStatus").textContent="";toast(e.message||"Não consegui ler o PDF.")})}
-function renderConferencia(){var el=$("upConferencia");if(!el)return;var empLida=uploadGroups.map(function(g){return empresaDoMeta(g.meta)}).find(Boolean);
- var html=(empLida?'<div class=\"card\"><h2>Empresa lida do holerite</h2><p class=\"muted\"><b>'+esc(empLida.nome||'Empresa não lida')+'</b>'+(empLida.cnpj?' • CNPJ '+esc(empLida.cnpj):'')+(empLida.endereco?'<br>'+esc(empLida.endereco):'')+'<br>Ao publicar, empresa/CNPJ/endereço serão atualizados se estiverem diferentes. Telefone, WhatsApp e e-mail atuais serão mantidos e podem ser editados em Empresa e contato.</p></div>':'')+'<div class=\"card\"><h2>Conferência antes de publicar</h2><p class="muted">Confira o recibo reconhecido: empresa, colaborador, código, CBO, função, CPF, PIS, CTPS, admissão, mês, rubricas, totais, salário líquido e bases. Corrija funcionário/mês se precisar e desmarque o que não deve publicar. A assinatura do funcionário sairá no local da declaração deste recibo.</p><table><tr><th>Publicar</th><th>Prévia</th><th>Recibo reconhecido</th><th>Funcionário correto</th><th>Mês</th><th>Páginas</th></tr>';
- uploadGroups.forEach(function(g,i){html+='<tr><td><input type="checkbox" data-pub="'+i+'" '+(g.publicar?"checked":"")+' style="width:auto"></td><td><img class="thumb" src="'+g.thumb+'" alt="Prévia da página"></td><td>'+esc(g.detectado)+'<br><span class="muted">confiança '+g.score+"</span>"+resumoRecibo(g.meta)+'</td><td><select data-func="'+i+'">'+opcoesFuncionarios(g.funcionario_id)+'</select></td><td><input type="month" data-mes="'+i+'" value="'+esc(g.competencia||"")+'"></td><td>'+g.paginas.join(", ")+"</td></tr>"});
+function seloCadastroAoLer(g){var c=g.cadastroAoLer;if(!c)return"";if(c.status==="novo")return'<br><span class="badge wait">✔ Cadastrado automaticamente ao ler'+(c.login?" • login "+esc(c.login):"")+' • aguardando senha</span>';if(c.status==="existente")return'<br><span class="badge ok">Já cadastrado'+(c.login?" • login "+esc(c.login):"")+'</span>';if(c.status==="erro")return'<br><span class="badge bad">Erro ao cadastrar automaticamente</span><br><span class="muted">'+esc(c.msg||"")+'</span>';return'<br><span class="badge bad">Sem nome/CPF legível — selecione o funcionário</span>'}
+function renderConferencia(){var el=$("upConferencia");if(!el)return;var empLida=uploadGroups.map(function(g){return empresaDoMeta(g.meta)}).find(Boolean);var r=resultadoCadastroAoLer;var resumoHtml=r?'<div class="card"><h2>Cadastro automático ao ler o PDF</h2><p class="muted">'+esc(textoCadastroAoLer(r))+' Novos ficam aguardando senha: a Stephanie define em Funcionários e senhas, ou o funcionário usa Esqueci minha senha com login + CPF. Publicar abaixo só disponibiliza o holerite.</p>'+(r.novos.length?'<table><tr><th>Cadastrado agora</th><th>Login</th><th>Status</th></tr>'+r.novos.map(function(n){return '<tr><td>'+esc(n.nome)+'</td><td>'+esc(n.login)+'</td><td><span class="badge wait">Aguardando senha</span></td></tr>'}).join('')+'</table>':'')+(r.erros.length?'<p style="color:#ffb4b4;font-weight:700">Erros: '+r.erros.map(function(e){return esc(e.nome)+" — "+esc(e.msg)}).join("<br>")+'</p>':'')+'</div>':"";
+ var html=resumoHtml+(empLida?'<div class=\"card\"><h2>Empresa lida do holerite</h2><p class=\"muted\"><b>'+esc(empLida.nome||'Empresa não lida')+'</b>'+(empLida.cnpj?' • CNPJ '+esc(empLida.cnpj):'')+(empLida.endereco?'<br>'+esc(empLida.endereco):'')+'<br>Ao publicar, empresa/CNPJ/endereço serão atualizados se estiverem diferentes. Telefone, WhatsApp e e-mail atuais serão mantidos e podem ser editados em Empresa e contato.</p></div>':'')+'<div class=\"card\"><h2>Conferência antes de publicar</h2><p class="muted">Confira o recibo reconhecido: empresa, colaborador, código, CBO, função, CPF, PIS, CTPS, admissão, mês, rubricas, totais, salário líquido e bases. Corrija funcionário/mês se precisar e desmarque o que não deve publicar. A assinatura do funcionário sairá no local da declaração deste recibo.</p><table><tr><th>Publicar</th><th>Prévia</th><th>Recibo reconhecido</th><th>Funcionário correto</th><th>Mês</th><th>Páginas</th></tr>';
+ uploadGroups.forEach(function(g,i){html+='<tr><td><input type="checkbox" data-pub="'+i+'" '+(g.publicar?"checked":"")+' style="width:auto"></td><td><img class="thumb" src="'+g.thumb+'" alt="Prévia da página"></td><td>'+esc(g.detectado)+'<br><span class="muted">confiança '+g.score+"</span>"+resumoRecibo(g.meta)+seloCadastroAoLer(g)+'</td><td><select data-func="'+i+'">'+opcoesFuncionarios(g.funcionario_id,!!g.automatico)+'</select></td><td><input type="month" data-mes="'+i+'" value="'+esc(g.competencia||"")+'"></td><td>'+g.paginas.join(", ")+"</td></tr>"});
  html+='</table><p><button class="btn" id="upPublicar">Publicar holerites conferidos</button></p></div>';el.innerHTML=html;$("upPublicar").onclick=publicarGrupos}
 function publicarGrupos(){var mes=$("upMes").value,tipo=$("upTipo").value;if(!mes){toast("Informe o mês.");return}var jobs=[];uploadGroups.forEach(function(g,i){var pub=document.querySelector('[data-pub="'+i+'"]'),sel=document.querySelector('[data-func="'+i+'"]');if(!pub.checked)return;if(!sel.value){toast("Selecione o funcionário do grupo "+(i+1)+".");return}var mesG=document.querySelector('[data-mes="'+i+'"]');jobs.push({g:g,fid:sel.value,mes:(mesG&&mesG.value)||mes})});if(!jobs.length){toast("Nada selecionado para publicar.");return}$("upPublicar").disabled=true;PDFLib.PDFDocument.load(uploadBytes).then(function(origem){var seq=Promise.resolve();jobs.forEach(function(job){seq=seq.then(function(){if(job.fid==="__auto__"){if(!job.g.automatico)throw new Error("Grupo sem nome/CPF para cadastro automático.");return cadastrarAutomatico(job.g.automatico).then(function(id){job.fid=id})}}).then(function(){return PDFLib.PDFDocument.create().then(function(novo){return novo.copyPages(origem,job.g.paginas.map(function(p){return p-1})).then(function(pages){pages.forEach(function(p){novo.addPage(p)});return novo.save()}).then(function(bytes){var body=cred();body.p_funcionario_id=job.fid;body.p_competencia=job.mes;body.p_tipo=tipo;body.p_titulo="Recibo de pagamento • "+tipo+" • "+mesLabel(job.mes)+(job.g.meta&&job.g.meta.salarioLiquido?" • Líquido R$ "+job.g.meta.salarioLiquido:"");body.p_pdf_base64=b64FromBytes(bytes);body.p_pdf_nome=uploadName;body.p_paginas=job.g.paginas.length;return rpc("holerite_admin_publicar",body)})})})});return seq}).then(function(){var metaEmp=(jobs[0]&&jobs[0].g&&jobs[0].g.meta)||null;return atualizarEmpresaDoHolerite(metaEmp)}).then(function(){toast("Holerites publicados. Cada funcionário vê somente o dele."+(novosAutomaticos.length?" Novos aguardando senha: "+novosAutomaticos.map(function(n){return n.nome+" ("+n.login+")"}).join(", ")+".":""));uploadGroups=[];uploadBytes=null;return carregarTudo()}).catch(function(e){toast(e.message)}).finally(function(){var b=$("upPublicar");if(b)b.disabled=false})}
 function renderAssinados(){var el=$("tab-assinados");var html='<div class="card"><h2>Assinados / controle total</h2><p class="muted">A Stephanie/administração vê todos, baixa o PDF já assinado e confere assinatura, data e hora.</p><div class="grid"><div><label>Filtrar mês</label><input id="fltMes" type="month"></div><div><label>Buscar funcionário</label><input id="fltNome" placeholder="Nome"></div><div><label>Status</label><select id="fltStatus"><option value="">Todos</option><option value="assinado">Assinados</option><option value="pendente">Pendentes</option></select></div></div></div><div id="listaAdmin"></div>';el.innerHTML=html;["fltMes","fltNome","fltStatus"].forEach(function(id){$(id).oninput=renderListaAdmin});renderListaAdmin()}
