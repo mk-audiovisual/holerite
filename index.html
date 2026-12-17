@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v12</title>
+<title>Holerite MK/REP v13</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -145,7 +145,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v12</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v13</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -183,7 +183,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v12</span><div class="spacer"></div>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v13</span><div class="spacer"></div>
  <span id="who" class="muted"></span><div id="empresaCabecalho" class="empresa-info"></div>
  <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
@@ -197,7 +197,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <section id="tab-assinados" style="display:none"></section>
  <section id="tab-empresa" style="display:none"></section>
 </main>
-<footer><div id="empresaRodape"></div>v12 • Desenvolvido por Claudinho Maceió</footer>
+<footer><div id="empresaRodape"></div>v13 • Desenvolvido por Claudinho Maceió</footer>
 <div class="modal" id="pdfModal" role="dialog" aria-modal="true" aria-label="Prévia do holerite em PDF"><div class="box pdf-box">
  <div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" id="pdfCloseBtn" type="button">Fechar</button></div>
  <div id="pdfEmpresa" class="empresa-info"></div>
@@ -552,23 +552,77 @@ function resumoRecibo(m){if(!m)return"";var p=[];function add(rot,v){if(v)p.push
  var rub=m.rubricas&&m.rubricas.length?'<table><tr><th>Códigos</th><th>Descrições</th><th>Referências</th><th>Proventos</th><th>Descontos</th></tr>'+m.rubricas.map(function(r){return"<tr><td>"+esc(r.codigo)+"</td><td>"+esc(r.descricao)+"</td><td>"+esc(r.referencia)+"</td><td>"+esc(r.proventos)+"</td><td>"+esc(r.descontos)+"</td></tr>"}).join("")+"</table>":"";
  return (p.length?'<div class="muted" style="text-align:left">'+p.join("<br>")+"</div>":"")+(rub?'<details><summary>Rubricas lidas ('+m.rubricas.length+')</summary>'+rub+"</details>":"");
 }
-/* Local da assinatura: procura "Assinatura do Colaborador" e a declaração
-   no próprio PDF (coordenadas normalizadas da página exibida). */
+/* ===== v13: assinatura no lugar certo =====
+   Foto do usuário: a assinatura azul caía sobre "Salário base / Base INSS",
+   acima da declaração. Causa: era desenhada ACIMA do rótulo "Assinatura do
+   Colaborador" com altura grande (~55pt), invadindo a linha das bases.
+   Agora: detecta declaração, rótulo e linha das bases (itens agrupados por
+   linha, pois o texto pode vir partido), e a assinatura fica DENTRO da caixa
+   inferior — abaixo da declaração, à direita do rótulo quando cabe, com
+   altura limitada ao espaço da caixa e data embaixo, sem cobrir valores. */
 function localizarAssinatura(bytes){
  if(!window.pdfjsLib)return Promise.resolve(null);
  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
  return pdfjsLib.getDocument({data:bytes.slice()}).promise.then(function(pdf){
   var seq=Promise.resolve(null);
   for(var p=1;p<=pdf.numPages;p++)(function(pagina){seq=seq.then(function(achado){if(achado)return achado;return pdf.getPage(pagina).then(function(page){var vp=page.getViewport({scale:1});return page.getTextContent().then(function(tc){
-   var alvo=null,declaracao=null;
-   tc.items.forEach(function(it){var n=norm(it.str);var pt=vp.convertToViewportPoint(it.transform[4],it.transform[5]);
-    var box={pagina:pagina-1,x:pt[0]/vp.width,y:pt[1]/vp.height,w:(it.width||0)/vp.width,h:Math.abs(it.transform[3]||10)/vp.height,rotacao:page.rotate||0};
-    if(n.indexOf("ASSINATURA DO COLABORADOR")>=0)alvo=box;
-    if(n.indexOf("DECLARO TER RECEBIDO")>=0)declaracao=box;});
-   return alvo||declaracao;
+   var itens=[];
+   tc.items.forEach(function(it){if(!it.str||!it.str.trim())return;var pt=vp.convertToViewportPoint(it.transform[4],it.transform[5]);
+    itens.push({str:it.str,x:pt[0]/vp.width,y:pt[1]/vp.height,w:(it.width||0)/vp.width,h:Math.abs(it.transform[3]||10)/vp.height});});
+   /* Agrupa por linha (y próximo) e junta o texto da esquerda p/ direita. */
+   itens.sort(function(a,b){return a.y-b.y||a.x-b.x});
+   var linhas=[];
+   itens.forEach(function(it){var l=linhas[linhas.length-1];
+    if(l&&Math.abs(it.y-l.y)<0.01){l.itens.push(it);l.x=Math.min(l.x,it.x);l.w=Math.max(l.x+l.w,it.x+it.w)-l.x;l.h=Math.max(l.h,it.h)}
+    else linhas.push({x:it.x,y:it.y,w:it.w,h:it.h,itens:[it]});});
+   var assinatura=null,declaracao=null,bases=null;
+   linhas.forEach(function(l){l.itens.sort(function(a,b){return a.x-b.x});
+    var n=norm(l.itens.map(function(i){return i.str}).join(" "));
+    var box={x:l.x,y:l.y,w:l.w,h:l.h};
+    if(n.indexOf("ASSINATURA DO COLABORADOR")>=0&&!assinatura)assinatura=box;
+    if(n.indexOf("DECLARO TER RECEBIDO")>=0&&!declaracao)declaracao=box;
+    if((n.indexOf("SALARIO BASE")>=0||n.indexOf("BASE INSS")>=0)&&!bases)bases=box;});
+   if(!assinatura&&!declaracao)return null;
+   return {pagina:pagina-1,assinatura:assinatura,declaracao:declaracao,bases:bases,rotacao:page.rotate||0};
   })})})})(p);
   return seq;
  }).catch(function(){return null});
+}
+/* Calcula onde desenhar (pontos, origem no topo da página exibida).
+   Pura/testável: local normalizado + tamanho da página + proporção da imagem. */
+function posicaoAssinatura(local,W,H,proporcao){
+ var rotulo=local.assinatura||local.declaracao;
+ var decl=local.declaracao, bases=local.bases;
+ var topo,base;
+ if(decl){topo=(decl.y+decl.h)*H+4}else{topo=rotulo.y*H-34}
+ /* Nunca acima da linha das bases (Salário base/Base INSS). */
+ if(bases&&bases.y*H<topo)topo=Math.max(topo,(bases.y+bases.h)*H+3);
+ if(local.assinatura)base=(rotulo.y+rotulo.h)*H+15;
+ else base=topo+52;
+ base=Math.min(base,H-16);
+ if(base-topo<26)base=Math.min(H-16,topo+26);
+ var prop=Math.min(proporcao||0.367,0.30);
+ function dimensoes(maxAltura){var l=Math.min(210,W*0.34),a=l*prop;
+  if(a>maxAltura){a=maxAltura;l=a/prop}return{largura:l,altura:a}}
+ /* Assinatura deslocada para o lado, no espaço vazio da caixa: o conjunto
+    assinatura+data fica centralizado na área livre à direita do rótulo
+    "Assinatura do Colaborador", sem cobrir texto nem valores. */
+ var livreX=local.assinatura?(rotulo.x+rotulo.w)*W+16:24, livreFim=W-24;
+ var d=dimensoes(Math.min(40,base-topo)), x, dataX=null;
+ if(local.assinatura&&livreFim-livreX>=d.largura+118){
+  x=livreX+Math.max(0,(livreFim-livreX-(d.largura+118))/2);
+  dataX=x+d.largura+10;
+ }else if(local.assinatura&&livreFim-livreX>=d.largura){
+  d=dimensoes(Math.min(38,Math.max(14,base-topo-11)));
+  x=livreX+Math.max(0,(livreFim-livreX-d.largura)/2);
+ }else{
+  d=dimensoes(Math.min(38,Math.max(14,base-topo-11)));
+  x=Math.max(24,Math.min(rotulo.x*W,W-d.largura-24));
+ }
+ var disp=dataX?base-topo:Math.max(14,base-topo-11);
+ var yTop=topo+Math.max(0,(disp-d.altura)/2);
+ return {x:x,yTop:yTop,largura:d.largura,altura:d.altura,topo:topo,base:base,
+         dataX:dataX==null?x:dataX,dataYTop:base-3};
 }
 function gerarPdfAssinado(r){
  var original=bytesFromB64(r.pdf_base64);
@@ -581,17 +635,12 @@ function gerarPdfAssinado(r){
     var quando=r.assinado_em?new Date(r.assinado_em).toLocaleString("pt-BR"):"";
     if(local&&doc.getPageCount()>local.pagina){
      var page=doc.getPage(local.pagina),size=page.getSize(),rot=((page.getRotation().angle||0)%360+360)%360;
-     var largura=Math.min(size.width*0.34,230),altura=largura*0.24;
-     var lx=local.x*size.width,lyTop=local.y*size.height;
-     /* Assina logo acima do rótulo, na área da declaração; se não couber, à direita. */
-     var x=Math.max(24,Math.min(lx,size.width-largura-24));
-     var yTop=lyTop-altura-6;
-     if(yTop<20){x=Math.min(size.width-largura-24,lx+local.w*size.width+12);yTop=Math.max(20,lyTop-altura)}
-     var y=size.height-yTop-altura;
-     var opts={x:x,y:y,width:largura,height:altura,opacity:0.96};
+     var pos=posicaoAssinatura(local,size.width,size.height,img.height/img.width);
+     var y=size.height-pos.yTop-pos.altura;
+     var opts={x:pos.x,y:y,width:pos.largura,height:pos.altura,opacity:0.96};
      if(rot)opts.rotate=PDFLib.degrees(rot);
      page.drawImage(img,opts);
-     page.drawText("Assinado em "+quando,{x:x,y:Math.max(14,y-11),size:7.5,font:font,color:PDFLib.rgb(0.09,0.23,0.62)});
+     page.drawText("Assinado em "+quando,{x:pos.dataX,y:size.height-pos.dataYTop,size:7.5,font:font,color:PDFLib.rgb(0.09,0.23,0.62)});
      return doc.save();
     }
     /* Sem declaração localizada: página de assinatura como reserva. */
