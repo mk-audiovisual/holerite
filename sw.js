@@ -1,8 +1,8 @@
-/* Holerite MK/REP — service worker holerite-v6
+/* Holerite MK/REP — service worker holerite-v8
    Tempo real: navegação rede-primeiro (versão nova entra sem limpar cache),
    Supabase NUNCA em cache (dado sempre fresco), estáticos stale-while-revalidate.
    Instalação tolera arquivo ausente no destino (tutorial/ícone preservado). */
-var CACHE = "holerite-v6";
+var CACHE = "holerite-v8";
 var FILES = [
     "./",
     "index.html",
