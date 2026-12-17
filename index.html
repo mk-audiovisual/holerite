@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v18</title>
+<title>Holerite MK/REP v19</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -145,7 +145,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v18</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v19</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -183,7 +183,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v18</span><div class="spacer"></div>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v19</span><div class="spacer"></div>
  <span id="who" class="muted"></span><div id="empresaCabecalho" class="empresa-info"></div>
  <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
@@ -197,7 +197,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <section id="tab-assinados" style="display:none"></section>
  <section id="tab-empresa" style="display:none"></section>
 </main>
-<footer><div id="empresaRodape"></div>v18 • Desenvolvido por Claudinho Maceió</footer>
+<footer><div id="empresaRodape"></div>v19 • Desenvolvido por Claudinho Maceió</footer>
 <div class="modal" id="pdfModal" role="dialog" aria-modal="true" aria-label="Prévia do holerite em PDF"><div class="box pdf-box">
  <div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" id="pdfCloseBtn" type="button">Fechar</button></div>
  <div id="pdfEmpresa" class="empresa-info"></div>
@@ -575,7 +575,7 @@ function localizarAssinatura(bytes){
    itens.forEach(function(it){var l=linhas[linhas.length-1];
     if(l&&Math.abs(it.y-l.y)<0.01){l.itens.push(it);l.x=Math.min(l.x,it.x);l.w=Math.max(l.x+l.w,it.x+it.w)-l.x;l.h=Math.max(l.h,it.h)}
     else linhas.push({x:it.x,y:it.y,w:it.w,h:it.h,itens:[it]});});
-   var assinatura=null,declaracao=null,bases=null,barrasBrutas=[];
+   var assinatura=null,declaracao=null,bases=null,barrasBrutas=[],rodape=null;
    itens.forEach(function(it){
     var t=it.str.trim();
     if(/^[\s_\/]+$/.test(t)&&t.indexOf("/")>=0){
@@ -586,22 +586,37 @@ function localizarAssinatura(bytes){
    linhas.forEach(function(l){l.itens.sort(function(a,b){return a.x-b.x});
     var n=norm(l.itens.map(function(i){return i.str}).join(" "));
     var box={x:l.x,y:l.y,w:l.w,h:l.h};
-    if(n.indexOf("ASSINATURA DO COLABORADOR")>=0&&!assinatura)assinatura=box;
+    if(n.indexOf("ASSINATURA DO COLABORADOR")>=0&&!assinatura){
+     /* v19: caixa do RÓTULO apenas (item que contém ASSINATURA até o item
+        COLABORADOR), NÃO a linha inteira. Antes a caixa começava nas barras
+        "/ /" da data, então o filtro x<assinatura.x descartava as barras
+        e os campos de data ficavam vazios. y = linha de base do texto. */
+     var ini=null,fim=null;
+     l.itens.forEach(function(it){var ni=norm(it.str);
+      if(!ini&&ni.indexOf("ASSINATURA")>=0)ini=it;
+      if(ni.indexOf("COLABORADOR")>=0)fim=it;});
+     if(ini)assinatura={x:ini.x,y:ini.y,w:((fim?fim.x+fim.w:ini.x+ini.w)-ini.x),h:ini.h};
+     else assinatura=box;
+    }
     if(n.indexOf("DECLARO TER RECEBIDO")>=0&&!declaracao)declaracao=box;
     if((n.indexOf("SALARIO BASE")>=0||n.indexOf("BASE INSS")>=0)&&!bases)bases=box;});
    if(!assinatura&&!declaracao)return null;
-   /* Campos de data do recibo: as barras de "__/__/____" ou "/ /" ficam
-      na linha da assinatura (à esquerda do rótulo), abaixo da declaração. */
-   var yMin=declaracao?declaracao.y-0.005:0, yMax=assinatura?assinatura.y+0.035:1;
+   /* Rodapé logo abaixo da caixa (contabilidade/sistema): a assinatura e a
+      data nunca podem descer até ele. Primeira linha abaixo do rótulo. */
+   if(assinatura)linhas.forEach(function(l){
+    if(l.y>assinatura.y+0.008&&l.y<assinatura.y+0.09&&(!rodape||l.y<rodape.y))
+     rodape={x:l.x,y:l.y,w:l.w,h:l.h};});
+   /* Campos de data: barras "/ /" na MESMA linha do rótulo, à esquerda dele. */
    var barras=barrasBrutas.filter(function(b){
-     return b.y>=yMin&&b.y<=yMax&&(!assinatura||b.x<assinatura.x);
+     return assinatura?Math.abs(b.y-assinatura.y)<0.02&&b.x<assinatura.x-0.002
+                      :(declaracao&&b.y>=declaracao.y-0.005);
     }).sort(function(a,b){return a.x-b.x});
    var barrasData=[];
    barras.forEach(function(b){
     if(!barrasData.length||Math.abs(b.x-barrasData[barrasData.length-1].x)>0.012)barrasData.push(b);
    });
    return {pagina:pagina-1,assinatura:assinatura,declaracao:declaracao,bases:bases,
-           barrasData:barrasData.slice(0,2),rotacao:page.rotate||0};
+           rodape:rodape,barrasData:barrasData.slice(0,2),rotacao:page.rotate||0};
   })})})})(p);
   return seq;
  }).catch(function(){return null});
@@ -609,50 +624,68 @@ function localizarAssinatura(bytes){
 /* Calcula onde desenhar (pontos, origem no topo da página exibida).
    Pura/testável: local normalizado + tamanho da página + proporção da imagem. */
 function posicaoAssinatura(local,W,H,proporcao){
+ /* v19 (foto 17/12): assinatura fraca ABAIXO da caixa, "Assinado em" sobre o
+    rodapé e campos "/ /" vazios. Causas: y do PDF.js é a LINHA DE BASE do
+    texto, mas a v14 somava h+15 abaixo dela (passava do fundo da caixa); e
+    a caixa do rótulo incluía as barras da data. Agora tudo fica preso entre
+    o topo da caixa (abaixo das bases) e o fundo dela (acima do rodapé). */
  var rotulo=local.assinatura||local.declaracao;
  var decl=local.declaracao, bases=local.bases;
- var topo,base;
- if(decl){topo=(decl.y+decl.h)*H+4}else{topo=rotulo.y*H-34}
- /* Nunca acima da linha das bases (Salário base/Base INSS). */
- if(bases&&bases.y*H<topo)topo=Math.max(topo,(bases.y+bases.h)*H+3);
- if(local.assinatura)base=(rotulo.y+rotulo.h)*H+15;
- else base=topo+52;
- base=Math.min(base,H-16);
- if(base-topo<26)base=Math.min(H-16,topo+26);
- var prop=Math.min(proporcao||0.367,0.30);
- function dimensoes(maxAltura){var l=Math.min(210,W*0.34),a=l*prop;
+ var livreX=local.assinatura?(rotulo.x+rotulo.w)*W+14:24, livreFim=W-20;
+ /* Fundo da caixa: no máximo 13pt abaixo da base do rótulo e sempre acima
+    do rodapé (base do texto do rodapé menos a altura dele). */
+ var base=local.assinatura?rotulo.y*H+13:H-18;
+ if(local.rodape)base=Math.min(base,local.rodape.y*H-11);
+ base=Math.min(base,H-14);
+ /* Topo da caixa: abaixo da linha das bases; à direita da declaração o
+    espaço é vazio, então pode subir até logo abaixo da borda superior. */
+ var topo;
+ if(decl&&livreX>(decl.x+decl.w)*W+6)topo=decl.y*H-12;
+ else if(decl)topo=decl.y*H+5;
+ else topo=rotulo.y*H-30;
+ if(bases)topo=Math.max(topo,bases.y*H+7);
+ if(base-topo<24)topo=Math.max(12,base-24);
+ var prop=Math.max(0.18,Math.min(proporcao||0.35,0.55));
+ var livreLarg=Math.max(60,livreFim-livreX);
+ var dataLarg=158; /* "Assinado em dd/mm/aaaa hh:mm" a 10pt negrito */
+ var d,x,dataX=null,dataYTop;
+ function dimensoes(maxAltura,maxLargura){var l=Math.min(200,maxLargura),a=l*prop;
   if(a>maxAltura){a=maxAltura;l=a/prop}return{largura:l,altura:a}}
- /* Assinatura deslocada para o lado, no espaço vazio da caixa: o conjunto
-    assinatura+data fica centralizado na área livre à direita do rótulo
-    "Assinatura do Colaborador", sem cobrir texto nem valores. */
- var livreX=local.assinatura?(rotulo.x+rotulo.w)*W+16:24, livreFim=W-24;
- var d=dimensoes(Math.min(40,base-topo)), x, dataX=null;
- if(local.assinatura&&livreFim-livreX>=d.largura+152){
-  x=livreX+Math.max(0,(livreFim-livreX-(d.largura+152))/2);
-  dataX=x+d.largura+10;
- }else if(local.assinatura&&livreFim-livreX>=d.largura){
-  d=dimensoes(Math.min(38,Math.max(14,base-topo-11)));
-  x=livreX+Math.max(0,(livreFim-livreX-d.largura)/2);
+ if(local.assinatura&&livreLarg>=110+dataLarg+12){
+  /* Assinatura + data lado a lado, centrados no espaço vazio da caixa. */
+  d=dimensoes(base-topo-4,livreLarg-dataLarg-12);
+  var conjunto=d.largura+12+dataLarg;
+  x=livreX+Math.max(0,(livreLarg-conjunto)/2);
+  dataX=x+d.largura+12;
+  dataYTop=topo+(base-topo)/2+3.5;
+ }else if(local.assinatura&&livreLarg>=90){
+  /* Sem largura p/ lado a lado: data embaixo, ainda dentro da caixa. */
+  d=dimensoes(Math.max(16,base-topo-16),livreLarg);
+  x=livreX+Math.max(0,(livreLarg-d.largura)/2);
+  dataX=Math.max(livreX,Math.min(x,livreFim-dataLarg));
+  dataYTop=base-3;
  }else{
-  d=dimensoes(Math.min(38,Math.max(14,base-topo-11)));
-  x=Math.max(24,Math.min(rotulo.x*W,W-d.largura-24));
+  d=dimensoes(Math.max(16,base-topo-16),W-48);
+  x=Math.max(20,Math.min(rotulo.x*W,W-d.largura-20));
+  dataX=Math.max(20,Math.min(x,W-dataLarg-20));
+  dataYTop=base-3;
  }
- var disp=dataX?base-topo:Math.max(14,base-topo-11);
+ var disp=(dataX!=null&&dataYTop<base-6)?base-topo:Math.max(14,base-topo-14);
  var yTop=topo+Math.max(0,(disp-d.altura)/2);
- /* Âncoras dos campos de data do recibo (dia antes da 1ª barra, mês entre
-    as barras, ano depois da 2ª), na mesma linha das barras. Sem barras
-    detectadas, a data completa vai à esquerda do rótulo, se houver espaço. */
+ if(yTop+d.altura>base)yTop=Math.max(topo,base-d.altura);
+ /* Campos de data do recibo: dia antes da 1ª barra, mês entre as barras,
+    ano depois da 2ª, todos na linha de base do rótulo. Sem barras lidas,
+    a data completa ocupa o espaço dos campos, à esquerda do rótulo. */
  var camposData=null, barras=local.barrasData||[];
  if(barras.length>=2){
   var b1=barras[0],b2=barras[1];
   camposData={diaFimX:b1.x*W-3,mesCentroX:((b1.x+b1.w)+b2.x)/2*W,
-              anoX:(b2.x+b2.w)*W+3,yTop:Math.max(b1.y,b2.y)*H};
- }else if(local.assinatura&&rotulo.x*W>96){
-  camposData={completaX:24,yTop:rotulo.y*H};
+              anoX:(b2.x+b2.w)*W+3,yTop:rotulo.y*H};
+ }else if(local.assinatura&&rotulo.x*W>84){
+  camposData={completaX:Math.max(16,rotulo.x*W-72),yTop:rotulo.y*H};
  }
  return {x:x,yTop:yTop,largura:d.largura,altura:d.altura,topo:topo,base:base,
-         dataX:dataX==null?x:dataX,dataYTop:dataX==null?base-3:yTop+d.altura/2+4,
-         camposData:camposData};
+         dataX:dataX,dataYTop:Math.min(dataYTop,base-2),camposData:camposData};
 }
 /* Data/hora da assinatura legível: dd/mm/aaaa hh:mm (horário de São Paulo). */
 function formatarDataHoraAssinatura(iso){
@@ -672,12 +705,55 @@ function formatarDataHoraAssinatura(iso){
           texto:z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes())};
  }
 }
+/* v19: recorta a margem transparente da assinatura e reforça o traço.
+   A assinatura salva vinha num canvas 900x330 com o desenho pequeno no
+   meio: ao reduzir p/ a caixa, o traço de 3,2px virava ~0,5pt (fraco na
+   foto). Recortando p/ a tinta e redesenhando com deslocamentos de 1px,
+   a assinatura já salva também sai forte, sem precisar assinar de novo. */
+function prepararAssinatura(bytes){
+ return new Promise(function(resolve){
+  try{
+   var url=URL.createObjectURL(new Blob([bytes],{type:"image/png"}));
+   var img=new Image();
+   img.onload=function(){
+    try{
+     var c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
+     var ctx=c.getContext("2d");ctx.drawImage(img,0,0);
+     var dados=ctx.getImageData(0,0,c.width,c.height).data;
+     var minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+     for(var yy=0;yy<c.height;yy++)for(var xx=0;xx<c.width;xx++){
+      if(dados[(yy*c.width+xx)*4+3]>24){
+       if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;}}
+     URL.revokeObjectURL(url);
+     if(maxX<0){resolve(null);return}
+     var pad=10;
+     minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+     maxX=Math.min(c.width-1,maxX+pad);maxY=Math.min(c.height-1,maxY+pad);
+     var lw=maxX-minX+1,lh=maxY-minY+1;
+     var c2=document.createElement("canvas");c2.width=lw;c2.height=lh;
+     var x2=c2.getContext("2d");
+     /* Reforço: mesmo desenho em cruz de 1,4px + repetição (alpha soma). */
+     [[0,0],[1.4,0],[-1.4,0],[0,1.4],[0,-1.4],[1,1],[-1,-1],[0,0],[0,0]].forEach(function(o){
+      x2.drawImage(c,minX,minY,lw,lh,o[0],o[1],lw,lh);});
+     c2.toBlob(function(blob){
+      if(!blob){resolve(null);return}
+      blob.arrayBuffer().then(function(buf){
+       resolve({bytes:new Uint8Array(buf),proporcao:lh/lw});}).catch(function(){resolve(null)});
+     },"image/png");
+    }catch(e){resolve(null)}
+   };
+   img.onerror=function(){URL.revokeObjectURL(url);resolve(null)};
+   img.src=url;
+  }catch(e){resolve(null)}
+ });
+}
 function gerarPdfAssinado(r){
  var original=bytesFromB64(r.pdf_base64);
  if(!r.assinatura_base64)return Promise.resolve(original);
- return Promise.all([PDFLib.PDFDocument.load(original),localizarAssinatura(original)]).then(function(x){
-  var doc=x[0],local=x[1];
-  return doc.embedPng(bytesFromB64(r.assinatura_base64)).then(function(img){
+ return Promise.all([PDFLib.PDFDocument.load(original),localizarAssinatura(original),
+  prepararAssinatura(bytesFromB64(r.assinatura_base64))]).then(function(x){
+  var doc=x[0],local=x[1],prep=x[2];
+  return doc.embedPng(prep?prep.bytes:bytesFromB64(r.assinatura_base64)).then(function(img){
    return Promise.all([doc.embedFont(PDFLib.StandardFonts.Helvetica),
     doc.embedFont(PDFLib.StandardFonts.HelveticaBold)]).then(function(fontes){
     var font=fontes[0],fontBold=fontes[1];
@@ -686,9 +762,9 @@ function gerarPdfAssinado(r){
     var quando=dataAssinatura?dataAssinatura.texto:"";
     if(local&&doc.getPageCount()>local.pagina){
      var page=doc.getPage(local.pagina),size=page.getSize(),rot=((page.getRotation().angle||0)%360+360)%360;
-     var pos=posicaoAssinatura(local,size.width,size.height,img.height/img.width);
+     var pos=posicaoAssinatura(local,size.width,size.height,prep?prep.proporcao:img.height/img.width);
      var y=size.height-pos.yTop-pos.altura;
-     var opts={x:pos.x,y:y,width:pos.largura,height:pos.altura,opacity:0.96};
+     var opts={x:pos.x,y:y,width:pos.largura,height:pos.altura,opacity:1};
      if(rot)opts.rotate=PDFLib.degrees(rot);
      page.drawImage(img,opts);
      var azul=PDFLib.rgb(0.09,0.23,0.62);
@@ -705,7 +781,7 @@ function gerarPdfAssinado(r){
         {x:cd.completaX,y:size.height-cd.yTop,size:11,font:fontBold,color:azul});
       }
       /* 2) Data/hora legível ao lado da assinatura (ou embaixo dela). */
-      page.drawText("Assinado em "+quando,{x:Math.min(pos.dataX,size.width-172),y:size.height-pos.dataYTop,size:10.5,font:fontBold,color:azul});
+      page.drawText("Assinado em "+quando,{x:Math.max(16,Math.min(pos.dataX,size.width-176)),y:size.height-pos.dataYTop,size:10,font:fontBold,color:azul});
      }
      return doc.save();
     }
@@ -1057,7 +1133,7 @@ function publicarGrupos(){var mes=$("upMes").value,tipo=$("upTipo").value;if(!me
 function renderAssinados(){var el=$("tab-assinados");var html='<div class="card"><h2>Assinados / controle total</h2><p class="muted">A Stephanie/administração vê todos, baixa o PDF já assinado e confere assinatura, data e hora.</p><div class="grid"><div><label>Filtrar mês</label><input id="fltMes" type="month"></div><div><label>Buscar funcionário</label><input id="fltNome" placeholder="Nome"></div><div><label>Status</label><select id="fltStatus"><option value="">Todos</option><option value="assinado">Assinados</option><option value="pendente">Pendentes</option></select></div></div></div><div id="listaAdmin"></div>';el.innerHTML=html;["fltMes","fltNome","fltStatus"].forEach(function(id){$(id).oninput=renderListaAdmin});renderListaAdmin()}
 function renderListaAdmin(){var mes=$("fltMes").value,nome=norm($("fltNome").value),st=$("fltStatus").value;var lista=adminList.filter(function(h){return(!mes||h.competencia===mes)&&(!nome||norm(h.funcionario_nome).indexOf(nome)>=0)&&(!st||(st==="assinado"?!!h.assinado_em:!h.assinado_em))});var html='<div class="card">';if(!lista.length)html+='<p class="muted">Nenhum holerite neste filtro.</p>';else{html+="<table><tr><th>Funcionário</th><th>Mês / tipo</th><th>Status</th><th>Assinatura</th><th>Ações</th></tr>";lista.forEach(function(h){html+="<tr><td>"+esc(h.funcionario_nome)+"<br><span class=muted>"+esc(h.funcionario_login||"")+"</span></td><td>"+esc(mesLabel(h.competencia))+"<br>"+esc(h.tipo||"")+"</td><td>"+(h.assinado_em?'<span class="badge ok">Assinado</span><br>'+esc(new Date(h.assinado_em).toLocaleString("pt-BR")):'<span class="badge wait">Pendente</span>')+"</td><td>"+(h.assinatura_base64?'<img src="data:image/png;base64,'+h.assinatura_base64+'" style="width:150px;background:#fff;border-radius:8px" alt="Assinatura">':"—")+'</td><td><div class="row"><button class="btn2" data-ver="'+h.id+'">Ver</button><button class="btn" data-baixar="'+h.id+'">'+(h.assinado_em?"Baixar assinado":"Baixar PDF")+'</button><button class="btnDanger" data-excluir="'+h.id+'">Excluir</button></div></td></tr>'});html+="</table>"}html+="</div>";$("listaAdmin").innerHTML=html;Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-ver]"),function(b){b.onclick=function(){verPdf(b.dataset.ver)}});Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-baixar]"),function(b){b.onclick=function(){baixarPdf(b.dataset.baixar)}});Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-excluir]"),function(b){b.onclick=function(){if(!confirm("Excluir este holerite?"))return;var body=cred();body.p_id=b.dataset.excluir;rpc("holerite_admin_excluir",body).then(function(){toast("Holerite excluído.");return carregarTudo()}).catch(function(e){toast(e.message)})}})}
 function abrirAssinatura(id){sigTarget=id;sigDrawn=false;var c=$("sigCanvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);$("sigModal").classList.add("on")}
-function initAssinatura(){var c=$("sigCanvas"),ctx=c.getContext("2d"),desenhando=false,ultimo=null;ctx.lineCap="round";ctx.lineJoin="round";function pos(e){var r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}c.addEventListener("pointerdown",function(e){desenhando=true;ultimo=pos(e);c.setPointerCapture(e.pointerId)});c.addEventListener("pointermove",function(e){if(!desenhando)return;var p=pos(e);ctx.strokeStyle="#173a9e";ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(ultimo.x,ultimo.y);ctx.lineTo(p.x,p.y);ctx.stroke();ultimo=p;sigDrawn=true});["pointerup","pointercancel"].forEach(function(ev){c.addEventListener(ev,function(){desenhando=false})});$("sigClear").onclick=function(){ctx.clearRect(0,0,c.width,c.height);sigDrawn=false};$("sigSave").onclick=function(){if(!sigDrawn){toast("Desenhe a assinatura antes de confirmar.");return}var b64=c.toDataURL("image/png").split(",")[1];var body=cred();body.p_id=sigTarget;body.p_assinatura_base64=b64;rpc("holerite_assinar",body).then(function(){toast("Holerite assinado. Agora o PDF baixado já sai assinado no local da declaração.");$("sigModal").classList.remove("on");return carregarTudo()}).catch(function(e){toast(e.message)})}}
+function initAssinatura(){var c=$("sigCanvas"),ctx=c.getContext("2d"),desenhando=false,ultimo=null;ctx.lineCap="round";ctx.lineJoin="round";function pos(e){var r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}c.addEventListener("pointerdown",function(e){desenhando=true;ultimo=pos(e);c.setPointerCapture(e.pointerId);ctx.fillStyle="#173a9e";ctx.beginPath();ctx.arc(ultimo.x,ultimo.y,2.8,0,Math.PI*2);ctx.fill();sigDrawn=true});c.addEventListener("pointermove",function(e){if(!desenhando)return;var p=pos(e);ctx.strokeStyle="#173a9e";ctx.lineWidth=5.6;ctx.beginPath();ctx.moveTo(ultimo.x,ultimo.y);ctx.lineTo(p.x,p.y);ctx.stroke();ultimo=p;sigDrawn=true});["pointerup","pointercancel"].forEach(function(ev){c.addEventListener(ev,function(){desenhando=false})});$("sigClear").onclick=function(){ctx.clearRect(0,0,c.width,c.height);sigDrawn=false};$("sigSave").onclick=function(){if(!sigDrawn){toast("Desenhe a assinatura antes de confirmar.");return}var b64=(function(){try{var ctx2=c.getContext("2d"),dd=ctx2.getImageData(0,0,c.width,c.height).data,mnX=c.width,mnY=c.height,mxX=-1,mxY=-1;for(var yy=0;yy<c.height;yy++)for(var xx=0;xx<c.width;xx++)if(dd[(yy*c.width+xx)*4+3]>24){if(xx<mnX)mnX=xx;if(xx>mxX)mxX=xx;if(yy<mnY)mnY=yy;if(yy>mxY)mxY=yy}if(mxX<0)return c.toDataURL("image/png").split(",")[1];var pad=12;mnX=Math.max(0,mnX-pad);mnY=Math.max(0,mnY-pad);mxX=Math.min(c.width-1,mxX+pad);mxY=Math.min(c.height-1,mxY+pad);var cc=document.createElement("canvas");cc.width=mxX-mnX+1;cc.height=mxY-mnY+1;cc.getContext("2d").drawImage(c,mnX,mnY,cc.width,cc.height,0,0,cc.width,cc.height);return cc.toDataURL("image/png").split(",")[1]}catch(e){return c.toDataURL("image/png").split(",")[1]}})();var body=cred();body.p_id=sigTarget;body.p_assinatura_base64=b64;rpc("holerite_assinar",body).then(function(){toast("Holerite assinado. Agora o PDF baixado já sai assinado no local da declaração.");$("sigModal").classList.remove("on");return carregarTudo()}).catch(function(e){toast(e.message)})}}
 document.addEventListener("DOMContentLoaded",function(){
  verificarTrava();initAssinatura();
  $("loginBtn").onclick=fazerLogin;
