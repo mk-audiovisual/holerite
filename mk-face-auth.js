@@ -1,4 +1,4 @@
-/* MK Face Auth v1 — reconhecimento facial opcional, mantendo senha e permissões.
+/* MK Face Auth v2 — botão na tela de login — reconhecimento facial opcional, mantendo senha e permissões.
    O rosto só libera, neste aparelho, a credencial que a própria pessoa cadastrou.
    Depois disso o login original do sistema é preenchido e acionado normalmente;
    nenhuma permissão é criada ou ampliada por este módulo. Foto não é salva. */
@@ -59,7 +59,20 @@ function visible(el){
  if(!el)return false;var r=el.getBoundingClientRect(),st=getComputedStyle(el);
  return r.width>0&&r.height>0&&st.display!=='none'&&st.visibility!=='hidden'&&Number(st.opacity)!==0;
 }
-function passwordFields(){return Array.prototype.slice.call(document.querySelectorAll('input[type="password"]')).filter(visible)}
+function passwordFields(){return Array.prototype.slice.call(document.querySelectorAll('input[type="password"]')).filter(function(el){return visible(el)&&!el.closest('#mkFacePanel')})}
+function loginPassword(){
+ var pws=passwordFields().filter(function(el){
+  var hint=((el.id||'')+' '+(el.name||'')+' '+(el.autocomplete||'')+' '+(el.placeholder||'')).toLowerCase();
+  return !/(nova|new|confirm|repita|fpass|alterar|trocar)/.test(hint);
+ });
+ if(!pws.length)return null;
+ pws.sort(function(a,b){
+  function score(el){var h=((el.id||'')+' '+(el.autocomplete||'')).toLowerCase(),s=0;
+   if(el.closest('#mk-gate-login'))s+=50; if(/gate-pass|login.*pass|pass.*login/.test(h))s+=40;
+   if(el.autocomplete==='current-password')s+=20; if(el.closest('[id*="login" i],[class*="login" i]'))s+=10; return s}
+  return score(b)-score(a)});
+ return pws[0];
+}
 function loginFieldsNear(pw){
  var root=(pw&&(pw.closest('form')||pw.closest('[role="dialog"]')||pw.parentElement))||document;
  var fields=Array.prototype.slice.call(root.querySelectorAll('input')).filter(function(el){
@@ -71,8 +84,7 @@ function loginFieldsNear(pw){
  return fields;
 }
 function currentCredential(){
- var pws=passwordFields(),pw=null;
- for(var i=0;i<pws.length;i++)if(pws[i].value){pw=pws[i];break}
+ var pw=loginPassword();
  if(!pw&&lastPromptCredential)return lastPromptCredential;
  if(!pw)return {login:'',password:''};
  var logins=loginFieldsNear(pw),login='';
@@ -102,13 +114,12 @@ function submitLogin(pw){
  return false;
 }
 function applyCredential(cred){
- var pws=passwordFields();
- if(!pws.length){
+ var pw=loginPassword();
+ if(!pw){
   pendingCredential=cred;pendingUntil=Date.now()+120000;
   toast('Rosto reconhecido. Agora toque na opção que pede a senha; ela será preenchida neste aparelho.');
   return false;
  }
- var pw=pws[0];
  if(cred.login){
   var logins=loginFieldsNear(pw);
   if(logins.length)setValue(logins[0],cred.login);
@@ -262,11 +273,11 @@ function renderProfiles(){
 function toast(text){
  var el=$('mkFaceToast');
  if(!el){el=document.createElement('div');el.id='mkFaceToast';el.style.cssText='position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:2147483646;background:#111827;color:#fff;border:1px solid #f5b301;border-radius:14px;padding:12px 16px;font:600 14px system-ui;max-width:min(92vw,460px);text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.45)';document.body.appendChild(el)}
- el.textContent=text;el.style.pointerEvents='none';el.style.display='block';
+ el.textContent=text;el.style.display='block';
  clearTimeout(el._t);el._t=setTimeout(function(){el.style.display='none'},6000);
 }
 function closePanel(){
- stopCamera();var p=$('mkFacePanel');if(p){p.style.display='none';p.style.pointerEvents='none'}
+ stopCamera();var p=$('mkFacePanel');if(p)p.style.display='none';
 }
 function openPanel(){
  var p=$('mkFacePanel');if(!p)return;
@@ -274,7 +285,7 @@ function openPanel(){
  if(cred.login&&!$('mkFaceLogin').value)$('mkFaceLogin').value=cred.login;
  if(cred.password&&!$('mkFacePassword').value)$('mkFacePassword').value=cred.password;
  if(cred.login&&!$('mkFaceLabel').value)$('mkFaceLabel').value=cred.login;
- p.style.pointerEvents='auto';p.style.display='flex';renderProfiles();
+ p.style.display='flex';renderProfiles();
  setStatus(profiles().length?'Toque em “Entrar com o rosto” ou cadastre outra pessoa autorizada.':'Cadastre o rosto usando o login e a senha atuais. Depois, a senha fica como reserva.');
 }
 function excluded(){
@@ -283,19 +294,35 @@ function excluded(){
  if(document.body&&document.body.classList.contains('client-sign-mode'))return true;
  return false;
 }
+function placeButton(){
+ var box=$('mkFaceLoginBox'),btn=$('mkFaceButton');if(!box||!btn)return false;
+ var pw=loginPassword();if(!pw){box.style.display='none';return false}
+ var root=pw.closest('form')||pw.closest('#mk-gate-login')||pw.closest('[role="dialog"]')||pw.parentElement;
+ var buttons=root?Array.prototype.slice.call(root.querySelectorAll('button,input[type="submit"]')).filter(visible):[];
+ var submit=buttons.filter(function(b){var tx=((b.innerText||b.value||'')+' '+(b.id||'')).toLowerCase();return /(entrar|login|acessar|desbloquear|confirmar|continuar)/.test(tx)&&!/(rosto|facial|esqueci|nova senha|alterar|trocar|cancelar)/.test(tx)})[0];
+ var anchor=submit||pw;
+ if(box.parentNode!==anchor.parentNode||box.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',box);
+ box.style.display='block';
+ btn.innerHTML=profiles().length?'👤 Entrar com o rosto':'👤 Cadastrar rosto para entrar';
+ return true;
+}
 function updateButton(){
- var btn=$('mkFaceButton');if(!btn)return;
- var show=!excluded()&&(CFG.alwaysShow||passwordFields().length>0);
- var disp=show?'flex':'none';if(btn.style.display!==disp)btn.style.display=disp;
- var html=profiles().length?'👤 Entrar com o rosto':'👤 Cadastrar rosto';
- if(btn.innerHTML!==html)btn.innerHTML=html;
+ var btn=$('mkFaceButton'),box=$('mkFaceLoginBox');if(!btn)return;
+ if(excluded()){if(box)box.style.display='none';btn.style.display='none';return}
+ if(CFG.configOnly){if(box)box.style.display='none';btn.style.display='flex';btn.innerHTML='⚙';btn.title='Configurar rosto do administrador';return}
+ btn.style.display='flex';
+ if(!placeButton()&&box)box.style.display='none';
 }
 function build(){
  if($('mkFaceButton'))return;
  var style=document.createElement('style');
- style.textContent='#mkFaceButton{position:fixed;left:14px;bottom:14px;z-index:2147483645;display:none;align-items:center;gap:7px;background:#111827;color:#f5b301;border:1px solid #f5b301;border-radius:999px;padding:11px 15px;font:800 14px system-ui;box-shadow:0 10px 28px rgba(0,0,0,.4);cursor:pointer}#mkFacePanel{pointer-events:none;position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px;box-sizing:border-box;font-family:system-ui}#mkFaceCard{width:min(460px,100%);max-height:94dvh;overflow:auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(245,179,1,.65);border-radius:22px;padding:18px;box-sizing:border-box}#mkFaceCard label{display:block;font-weight:700;margin:12px 0 5px}#mkFaceCard input{width:100%;box-sizing:border-box;border:1px solid #475569;background:#020617;color:#fff;border-radius:11px;padding:11px;font-size:16px}#mkFaceVideo{width:100%;aspect-ratio:4/3;object-fit:cover;background:#020617;border-radius:16px;transform:scaleX(-1)}';
+ style.textContent='#mkFaceLoginBox{display:none;margin:14px 0 4px;width:100%;box-sizing:border-box}#mkFaceLoginBox .mk-face-or{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#94a3b8;font:600 13px system-ui}#mkFaceLoginBox .mk-face-or:before,#mkFaceLoginBox .mk-face-or:after{content:"";height:1px;background:#475569;flex:1}#mkFaceButton{display:none;align-items:center;justify-content:center;gap:7px;width:100%;box-sizing:border-box;background:#111827;color:#f5b301;border:1px solid #f5b301;border-radius:13px;padding:13px 15px;font:800 15px system-ui;cursor:pointer;pointer-events:auto!important;touch-action:manipulation}#mkFaceConfigLink{display:block;margin:7px auto 0;background:none;border:0;color:#94a3b8;font:600 12px system-ui;cursor:pointer;padding:4px}body.mk-face-config-only #mkFaceButton{position:fixed;left:14px;bottom:14px;z-index:2147483645;width:42px;height:42px;border-radius:50%;padding:0;box-shadow:0 10px 28px rgba(0,0,0,.4)}#mkFacePanel{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px;box-sizing:border-box;font-family:system-ui}#mkFaceCard{width:min(460px,100%);max-height:94dvh;overflow:auto;background:#0f172a;color:#f8fafc;border:1px solid rgba(245,179,1,.65);border-radius:22px;padding:18px;box-sizing:border-box}#mkFaceCard label{display:block;font-weight:700;margin:12px 0 5px}#mkFaceCard input{width:100%;box-sizing:border-box;border:1px solid #475569;background:#020617;color:#fff;border-radius:11px;padding:11px;font-size:16px}#mkFaceVideo{width:100%;aspect-ratio:4/3;object-fit:cover;background:#020617;border-radius:16px;transform:scaleX(-1)}';
  document.head.appendChild(style);
- var btn=document.createElement('button');btn.id='mkFaceButton';btn.type='button';btn.onclick=openPanel;document.body.appendChild(btn);
+ if(CFG.configOnly)document.body.classList.add('mk-face-config-only');
+ var box=document.createElement('div');box.id='mkFaceLoginBox';box.innerHTML='<div class="mk-face-or">ou</div>';
+ var btn=document.createElement('button');btn.id='mkFaceButton';btn.type='button';btn.onclick=openPanel;box.appendChild(btn);
+ var cfg=document.createElement('button');cfg.id='mkFaceConfigLink';cfg.type='button';cfg.textContent='⚙ Cadastrar ou remover rosto';cfg.onclick=openPanel;box.appendChild(cfg);
+ document.body.appendChild(box);if(CFG.configOnly)document.body.appendChild(btn);
  var panel=document.createElement('div');panel.id='mkFacePanel';
  panel.innerHTML='<div id="mkFaceCard" role="dialog" aria-modal="true" aria-label="Reconhecimento facial">'+
   '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;font-size:21px">👤 Reconhecimento facial</h2><button id="mkFaceClose" type="button" aria-label="Fechar" style="background:transparent;color:#fff;border:0;font-size:28px;cursor:pointer">×</button></div>'+
@@ -316,8 +343,8 @@ function build(){
  $('mkFaceLoginBtn').onclick=loginWithFace;
  panel.addEventListener('click',function(e){if(e.target===panel)closePanel()});
  updateButton();
- setInterval(updateButton,900);
- new MutationObserver(updateButton).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ setInterval(updateButton,700);
+ new MutationObserver(function(){updateButton()}).observe(document.body,{childList:true,subtree:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 window.MKFaceAuth={open:openPanel,profiles:function(){return profiles().map(function(p){return{id:p.id,label:p.label,login:p.login}})}};

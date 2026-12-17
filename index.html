@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v8</title>
+<title>Holerite MK/REP v9</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -45,7 +45,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 #adminModal{z-index:2147483646}
 #adminModal .box{width:min(430px,100%)}
 #adminModal input{margin-bottom:10px}
-/* v8: rodapé sem sobreposição — rosto (esq.), engrenagem (dir.) e indicador
+/* v9: rodapé sem sobreposição — rosto (esq.), engrenagem (dir.) e indicador
    de sincronização empilhados acima, com espaço inferior reservado no
    conteúdo para nada ficar coberto ao rolar até o fim. */
 #mkFaceButton{left:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;padding:9px 13px!important;font-size:13px!important;max-width:calc(100vw - 84px)}
@@ -130,7 +130,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v8</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v9</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -167,7 +167,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v8</span><div class="spacer"></div>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v9</span><div class="spacer"></div>
  <span id="who" class="muted"></span>
  <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
@@ -180,7 +180,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <section id="tab-funcionarios" style="display:none"></section>
  <section id="tab-assinados" style="display:none"></section>
 </main>
-<footer>v8 • Desenvolvido por Claudinho Maceió</footer>
+<footer>v9 • Desenvolvido por Claudinho Maceió</footer>
 <div class="modal" id="pdfModal"><div class="box"><div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" data-close="pdfModal">Fechar</button></div><iframe id="pdfFrame" title="Holerite em PDF"></iframe></div></div>
 <div class="modal" id="sigModal"><div class="box" style="width:min(640px,100%)">
  <h2 style="color:#f5d76e;margin-top:0">Assinar holerite</h2>
@@ -224,7 +224,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  </div>
 </div></div>
 <div id="toast"></div>
-<script>window.MK_FACE_AUTH={system:"holerite",systemName:"Holerite MK/REP",alwaysShow:true}</script>
+<script>window.MK_FACE_AUTH={system:"holerite",systemName:"Holerite MK/REP",alwaysShow:false}</script>
 <script src="mk-face-auth.js" defer></script>
 <script>
 "use strict";
