@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Holerite MK/REP v20</title>
+<title>Holerite MK/REP v21</title>
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -68,6 +68,33 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 .empresa-info{width:100%;color:#cbd5e1;font-size:13px;line-height:1.45}.empresa-info b{color:#f5d76e}.empresa-info a{color:#93c5fd}
 #empresaGate{margin-top:14px;border-top:1px solid #334155;padding-top:10px}
 #pdfEmpresa{margin-top:8px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px 10px}
+/* v21 melhorias: contadores, ações em massa, responsivo e quadro (iframe) */
+.contadores{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.contador{background:#0a0f1e;border:1px solid #334155;border-radius:14px;padding:12px;text-align:center;cursor:pointer;color:#e8ecf4;font-family:inherit}
+.contador b{display:block;font-size:26px;line-height:1.1}
+.contador span{font-size:13px;color:#aab4c8;font-weight:700}
+.contador.ok b{color:#86efac}.contador.wait b{color:#fcd34d}.contador.total b{color:#f5d76e}
+.progresso{height:12px;background:#0a0f1e;border:1px solid #334155;border-radius:999px;overflow:hidden;margin:4px 0 12px}
+.progresso i{display:block;height:100%;background:#22c55e;border-radius:999px;transition:width .4s}
+.acoes-massa{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:10px 0 2px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.admin-table{min-width:620px}
+.admin-table td .row{flex-wrap:nowrap}
+@media(max-width:760px){
+ .admin-table{min-width:0}
+ .admin-table thead{display:none}
+ .admin-table,.admin-table tbody,.admin-table tr,.admin-table td{display:block;width:100%}
+ .admin-table tr{border:1px solid #263349;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#0d1526}
+ .admin-table td{border:0;padding:4px 0}
+ .admin-table td::before{content:attr(data-label);display:block;color:#f5d76e;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+ .admin-table td .row{flex-wrap:wrap}
+ .admin-table td img{width:120px!important}
+ .acoes-massa .btn,.acoes-massa .btn2{flex:1 1 46%}
+}
+body.em-iframe main{max-width:100%;padding-left:10px;padding-right:10px}
+body.em-iframe header{padding:8px 10px}
+body.em-iframe .card{padding:12px}
+:fullscreen body{background:#0b1220}
 </style>
 </head>
 <body>
@@ -145,7 +172,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
 </script>
 <div id="gate" role="dialog" aria-label="Entrar no Holerite">
  <div class="box" id="gateLogin">
-  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v20</span></h1>
+  <div style="font-size:40px">🧾</div><h1>Holerite MK/REP <span class="selo">v21</span></h1>
   <p class="muted">Digite seu login e sua senha. Cada funcionário vê somente os próprios holerites.</p>
   <input id="loginUser" type="text" placeholder="Login" autocomplete="username" autocapitalize="off">
   <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -183,10 +210,11 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <div class="box" id="gateLocked" style="display:none"><div style="font-size:40px">⛔</div><h1>Sistema travado</h1><p class="muted">Este sistema foi travado pelo administrador na Central.</p></div>
 </div>
 <header>
- <h1>🧾 Holerite MK/REP</h1><span class="selo">v20</span><div class="spacer"></div>
+ <h1>🧾 Holerite MK/REP</h1><span class="selo">v21</span><div class="spacer"></div>
  <span id="who" class="muted"></span><div id="empresaCabecalho" class="empresa-info"></div>
  <button class="btn2" id="voltarFuncBtn" type="button" style="display:none">↩ Voltar funcionário</button>
  <button class="btn2" id="tutorialBtn" type="button">▶ Aprenda comigo</button>
+ <button class="btn2" id="telaCheiaBtn" type="button">⛶ Tela cheia</button>
  <button class="btn2" id="logoutBtn" type="button">Sair</button>
 </header>
 <main>
@@ -197,7 +225,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
  <section id="tab-assinados" style="display:none"></section>
  <section id="tab-empresa" style="display:none"></section>
 </main>
-<footer><div id="empresaRodape"></div>v20 • Desenvolvido por Claudinho Maceió</footer>
+<footer><div id="empresaRodape"></div>v21 • Desenvolvido por Claudinho Maceió</footer>
 <div class="modal" id="pdfModal" role="dialog" aria-modal="true" aria-label="Prévia do holerite em PDF"><div class="box pdf-box">
  <div class="row"><h2 id="pdfTitle" style="color:#f5d76e;margin:0">Holerite</h2><div class="spacer"></div><button class="btn2" id="pdfCloseBtn" type="button">Fechar</button></div>
  <div id="pdfEmpresa" class="empresa-info"></div>
@@ -230,7 +258,7 @@ footer{text-align:center;color:#94a3b8;padding:18px 14px calc(118px + env(safe-a
   <li>Na aba Meus holerites, selecione o mês desejado — o mês atual ou o último publicado abre primeiro, e os meses anteriores ficam salvos no histórico — e toque em Ver ou Baixar PDF.</li>
   <li>Para assinar, toque em Assinar, desenhe a assinatura na tela e confirme.</li>
   <li>A administração cadastra funcionários, envia o PDF individual ou o PDF total, confere a separação por nome e CPF e os dados do recibo; quem ainda não existe é cadastrado automaticamente já ao ler o PDF, e só então publica os holerites.</li>
-  <li>Na aba Assinados, a administração confere quem já assinou, com data e hora.</li>
+  <li>Na aba Assinados, a administração confere quem já assinou, com data e hora, vê os contadores de assinados e pendentes, baixa os assinados em ZIP e copia o lembrete dos pendentes para colar no WhatsApp.</li>
   <li>Na aba Empresa e contato, a administração confere a empresa, o CNPJ e o endereço lidos do holerite e edita telefone, WhatsApp e e-mail de contato. O funcionário somente visualiza.</li>
   <li>Administração (Stephanie/admin da Central): toque na bolinha de engrenagem discreta no canto inferior direito, na tela de login ou já dentro do sistema, e entre com o login e a senha da Central. Se um funcionário estiver logado, o sistema pede confirmação antes de trocar a sessão; depois dá para voltar para a sessão do funcionário ou sair.</li>
  </ol>
@@ -286,7 +314,7 @@ function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/
 function digits(s){return String(s||"").replace(/\D/g,"")}
 function b64FromBytes(bytes){var bin="",chunk=32768;for(var i=0;i<bytes.length;i+=chunk)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));return btoa(bin)}
 function bytesFromB64(b64){var bin=atob(b64),out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
-function baixarBytes(bytes,nome){var url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));var a=document.createElement("a");a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000)}
+function baixarBytes(bytes,nome,tipo){var url=URL.createObjectURL(new Blob([bytes],{type:tipo||"application/pdf"}));var a=document.createElement("a");a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000)}
 
 
 /* ===== v12 empresa e contato de acordo com o holerite =====
@@ -949,7 +977,7 @@ function avisoDuplicado(){
 function renderFuncionarios(){var el=$("tab-funcionarios");var html='<div class="card"><h2>Cadastrar funcionário e login</h2><p class="muted">A Stephanie/administração cria o login e a senha do funcionário e pode alterar a senha dele diretamente, sem pedir a senha antiga. O funcionário, ao trocar a própria senha no celular, informa a antiga e a nova. Se esquecer completamente, ele recupera pelo login + CPF cadastrado, sem a antiga. Toda troca fica registrada.</p><div class="grid"><div><label>Nome completo</label><input id="fNome" list="fNomeLista" autocomplete="off" placeholder="Toque e escolha na lista ou digite um nome novo"><datalist id="fNomeLista">'+opcoesNomeLista()+'</datalist><p class="muted" style="margin:4px 0 0;font-size:12px">Lista com todos os funcionários já cadastrados: ao escolher um nome, CPF e login são preenchidos. Para funcionário novo, é só digitar o nome. CPF e login/chave são únicos: se já forem de outra pessoa, o sistema avisa quem já tem e não duplica.</p></div><div><label>CPF (obrigatório p/ recuperar senha)</label><input id="fCpf" inputmode="numeric" placeholder="Somente números" maxlength="14"></div><div><label>Login</label><input id="fLogin" autocapitalize="off" placeholder="ex.: joao.silva"></div><div><label>Senha inicial / nova senha</label><input id="fSenha" type="text" placeholder="Senha criada para ele"></div></div><input type="hidden" id="fId"><p id="fDuplicado" style="display:none;color:#ffb4b4;font-weight:700"></p><p class="row"><button class="btn" id="fSalvar">Salvar funcionário</button><button class="btn2" id="fLimpar">Limpar</button></p></div>';
  html+='<div class="card"><h2>Cadastrar todos dos holerites já lançados</h2><p class="muted">Varre os PDFs de holerites que já estão no sistema, lê nome e CPF de cada recibo, cadastra quem ainda não existe (sem senha conhecida, aguardando senha) e vincula o holerite à pessoa certa. Quem já existe não duplica. Se um PDF lançado tiver vários recibos, separa e publica o de cada funcionário.</p><p class="row"><button class="btn" id="fCadastrarExistentes" type="button">Cadastrar todos dos holerites já lançados</button><span class="muted" id="fCadastrarExistentesStatus">'+esc(resultadoCadastroExistentes)+'</span></p></div>';
  if(novosAutomaticos.length)html+='<div class="card"><h2>Novos cadastrados automaticamente</h2><p class="muted">Criados a partir do holerite importado, sem senha conhecida. A Stephanie define a senha em Editar / trocar senha, ou o funcionário usa Esqueci minha senha com login + CPF.</p><table><tr><th>Nome</th><th>Login</th><th>Status</th></tr>'+novosAutomaticos.map(function(n){return '<tr><td>'+esc(n.nome)+'</td><td>'+esc(n.login)+'</td><td><span class="badge wait">Aguardando senha</span></td></tr>'}).join('')+'</table></div>';
- html+='<div class="card"><h2>Funcionários cadastrados</h2>';if(!funcionarios.length)html+='<p class="muted">Nenhum funcionário cadastrado ainda, ou o SQL ainda não foi executado.</p>';else{html+="<table><tr><th>Nome</th><th>CPF</th><th>Login</th><th>Status</th><th>Última troca de senha</th><th>Ações</th></tr>";funcionarios.forEach(function(f){var metodo={"criacao_admin":"Cadastro pela administração","admin_direta":"Stephanie/administração","funcionario_senha_antiga":"Funcionário com senha antiga","recuperacao_cpf":"Recuperação pelo CPF"}[f.senha_alteracao_metodo]||"";var troca=f.senha_alterada_em?esc(new Date(f.senha_alterada_em).toLocaleString("pt-BR"))+(metodo?"<br><span class=muted>"+esc(metodo)+"</span>":""):"—";html+="<tr><td>"+esc(f.nome)+"</td><td>"+esc(f.cpf||"")+"</td><td>"+esc(f.login)+"</td><td>"+(f.ativo?'<span class="badge '+(f.aguardando_senha?'wait':'ok')+'">'+(f.aguardando_senha?'Aguardando senha':'Ativo')+'</span>':'<span class="badge bad">Inativo</span>')+"</td><td>"+troca+'</td><td><div class="row"><button class="btn2" data-edit="'+f.id+'">Editar / trocar senha</button><button class="btn2" data-toggle="'+f.id+'">'+(f.ativo?"Desativar":"Ativar")+"</button></div></td></tr>"});html+="</table>"}html+="</div>";el.innerHTML=html;
+ html+='<div class="card"><h2>Funcionários cadastrados</h2><p class="row"><button class="btn2" id="fCopiarLogins" type="button">Copiar lista de logins</button><span class="muted">Nome + login de todos os ativos, pronto para colar no WhatsApp.</span></p>';if(!funcionarios.length)html+='<p class="muted">Nenhum funcionário cadastrado ainda, ou o SQL ainda não foi executado.</p>';else{html+="<table><tr><th>Nome</th><th>CPF</th><th>Login</th><th>Status</th><th>Última troca de senha</th><th>Ações</th></tr>";funcionarios.forEach(function(f){var metodo={"criacao_admin":"Cadastro pela administração","admin_direta":"Stephanie/administração","funcionario_senha_antiga":"Funcionário com senha antiga","recuperacao_cpf":"Recuperação pelo CPF"}[f.senha_alteracao_metodo]||"";var troca=f.senha_alterada_em?esc(new Date(f.senha_alterada_em).toLocaleString("pt-BR"))+(metodo?"<br><span class=muted>"+esc(metodo)+"</span>":""):"—";html+="<tr><td>"+esc(f.nome)+"</td><td>"+esc(f.cpf||"")+"</td><td>"+esc(f.login)+"</td><td>"+(f.ativo?'<span class="badge '+(f.aguardando_senha?'wait':'ok')+'">'+(f.aguardando_senha?'Aguardando senha':'Ativo')+'</span>':'<span class="badge bad">Inativo</span>')+"</td><td>"+troca+'</td><td><div class="row"><button class="btn2" data-edit="'+f.id+'">Editar / trocar senha</button><button class="btn2" data-toggle="'+f.id+'">'+(f.ativo?"Desativar":"Ativar")+"</button></div></td></tr>"});html+="</table>"}html+="</div>";el.innerHTML=html;var _cl=$("fCopiarLogins");if(_cl)_cl.onclick=copiarListaLogins;
  $("fNome").addEventListener("input",preencherPeloNome);$("fNome").addEventListener("change",preencherPeloNome);$("fCpf").addEventListener("input",avisoDuplicado);$("fLogin").addEventListener("input",avisoDuplicado);$("fSalvar").onclick=salvarFuncionario;var bce=$("fCadastrarExistentes");if(bce){bce.disabled=cadastroExistentesRodando;bce.onclick=function(){cadastrarTodosExistentes(true)}}$("fLimpar").onclick=function(){renderFuncionarios()};
  Array.prototype.forEach.call(el.querySelectorAll("[data-edit]"),function(b){b.onclick=function(){var f=funcionarios.find(function(x){return x.id===b.dataset.edit});$("fId").value=f.id;$("fNome").dataset.selId="";$("fNome").value=f.nome;$("fCpf").value=f.cpf||"";$("fLogin").value=f.login;$("fSenha").value="";$("fSenha").placeholder="Digite só se for trocar a senha dele";avisoDuplicado();window.scrollTo({top:0,behavior:"smooth"})}});
  Array.prototype.forEach.call(el.querySelectorAll("[data-toggle]"),function(b){b.onclick=function(){var f=funcionarios.find(function(x){return x.id===b.dataset.toggle});salvarFuncionarioDados(f.id,f.nome,f.cpf,f.login,"",!f.ativo)}});
@@ -1186,9 +1214,165 @@ function renderConferencia(){var el=$("upConferencia");if(!el)return;var empLida
  uploadGroups.forEach(function(g,i){html+='<tr><td><input type="checkbox" data-pub="'+i+'" '+(g.publicar?"checked":"")+' style="width:auto"></td><td><img class="thumb" src="'+g.thumb+'" alt="Prévia da página"></td><td>'+esc(g.detectado)+'<br><span class="muted">confiança '+g.score+"</span>"+resumoRecibo(g.meta)+seloCadastroAoLer(g)+'</td><td><select data-func="'+i+'">'+opcoesFuncionarios(g.funcionario_id,!!g.automatico)+'</select></td><td><input type="month" data-mes="'+i+'" value="'+esc(g.competencia||"")+'"></td><td>'+g.paginas.join(", ")+"</td></tr>"});
  html+='</table><p><button class="btn" id="upPublicar">Publicar holerites conferidos</button></p></div>';el.innerHTML=html;$("upPublicar").onclick=publicarGrupos}
 function publicarGrupos(){var mes=$("upMes").value,tipo=$("upTipo").value;if(!mes){toast("Informe o mês.");return}var jobs=[];uploadGroups.forEach(function(g,i){var pub=document.querySelector('[data-pub="'+i+'"]'),sel=document.querySelector('[data-func="'+i+'"]');if(!pub.checked)return;if(!sel.value){toast("Selecione o funcionário do grupo "+(i+1)+".");return}var mesG=document.querySelector('[data-mes="'+i+'"]');jobs.push({g:g,fid:sel.value,mes:(mesG&&mesG.value)||mes})});if(!jobs.length){toast("Nada selecionado para publicar.");return}$("upPublicar").disabled=true;PDFLib.PDFDocument.load(uploadBytes).then(function(origem){var seq=Promise.resolve();jobs.forEach(function(job){seq=seq.then(function(){if(job.fid==="__auto__"){if(!job.g.automatico)throw new Error("Grupo sem nome/CPF para cadastro automático.");return cadastrarAutomatico(job.g.automatico).then(function(id){job.fid=id})}}).then(function(){return PDFLib.PDFDocument.create().then(function(novo){return novo.copyPages(origem,job.g.paginas.map(function(p){return p-1})).then(function(pages){pages.forEach(function(p){novo.addPage(p)});return novo.save()}).then(function(bytes){var body=cred();body.p_funcionario_id=job.fid;body.p_competencia=job.mes;body.p_tipo=tipo;body.p_titulo="Recibo de pagamento • "+tipo+" • "+mesLabel(job.mes)+(job.g.meta&&job.g.meta.salarioLiquido?" • Líquido R$ "+job.g.meta.salarioLiquido:"");body.p_pdf_base64=b64FromBytes(bytes);body.p_pdf_nome=uploadName;body.p_paginas=job.g.paginas.length;return rpc("holerite_admin_publicar",body)})})})});return seq}).then(function(){var metaEmp=(jobs[0]&&jobs[0].g&&jobs[0].g.meta)||null;return atualizarEmpresaDoHolerite(metaEmp)}).then(function(){toast("Holerites publicados. Cada funcionário vê somente o dele."+(novosAutomaticos.length?" Novos aguardando senha: "+novosAutomaticos.map(function(n){return n.nome+" ("+n.login+")"}).join(", ")+".":""));uploadGroups=[];uploadBytes=null;return carregarTudo()}).catch(function(e){toast(e.message)}).finally(function(){var b=$("upPublicar");if(b)b.disabled=false})}
-function renderAssinados(){var el=$("tab-assinados");var html='<div class="card"><h2>Assinados / controle total</h2><p class="muted">A Stephanie/administração vê todos, baixa o PDF já assinado e confere assinatura, data e hora.</p><div class="grid"><div><label>Filtrar mês</label><input id="fltMes" type="month"></div><div><label>Buscar funcionário</label><input id="fltNome" placeholder="Nome"></div><div><label>Status</label><select id="fltStatus"><option value="">Todos</option><option value="assinado">Assinados</option><option value="pendente">Pendentes</option></select></div></div></div><div id="listaAdmin"></div>';el.innerHTML=html;["fltMes","fltNome","fltStatus"].forEach(function(id){$(id).oninput=renderListaAdmin});renderListaAdmin()}
-function renderListaAdmin(){var mes=$("fltMes").value,nome=norm($("fltNome").value),st=$("fltStatus").value;var lista=adminList.filter(function(h){return(!mes||h.competencia===mes)&&(!nome||norm(h.funcionario_nome).indexOf(nome)>=0)&&(!st||(st==="assinado"?!!h.assinado_em:!h.assinado_em))});var html='<div class="card">';if(!lista.length)html+='<p class="muted">Nenhum holerite neste filtro.</p>';else{html+="<table><tr><th>Funcionário</th><th>Mês / tipo</th><th>Status</th><th>Assinatura</th><th>Ações</th></tr>";lista.forEach(function(h){html+="<tr><td>"+esc(h.funcionario_nome)+"<br><span class=muted>"+esc(h.funcionario_login||"")+"</span></td><td>"+esc(mesLabel(h.competencia))+"<br>"+esc(h.tipo||"")+"</td><td>"+(h.assinado_em?'<span class="badge ok">Assinado</span><br>'+esc(new Date(h.assinado_em).toLocaleString("pt-BR")):'<span class="badge wait">Pendente</span>')+"</td><td>"+(h.assinatura_base64?'<img src="data:image/png;base64,'+h.assinatura_base64+'" style="width:150px;background:#fff;border-radius:8px" alt="Assinatura">':"—")+'</td><td><div class="row"><button class="btn2" data-ver="'+h.id+'">Ver</button><button class="btn" data-baixar="'+h.id+'">'+(h.assinado_em?"Baixar assinado":"Baixar PDF")+'</button><button class="btnDanger" data-excluir="'+h.id+'">Excluir</button></div></td></tr>'});html+="</table>"}html+="</div>";$("listaAdmin").innerHTML=html;Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-ver]"),function(b){b.onclick=function(){verPdf(b.dataset.ver)}});Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-baixar]"),function(b){b.onclick=function(){baixarPdf(b.dataset.baixar)}});Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-excluir]"),function(b){b.onclick=function(){if(!confirm("Excluir este holerite?"))return;var body=cred();body.p_id=b.dataset.excluir;rpc("holerite_admin_excluir",body).then(function(){toast("Holerite excluído.");return carregarTudo()}).catch(function(e){toast(e.message)})}})}
-function abrirAssinatura(id){sigTarget=id;sigDrawn=false;var c=$("sigCanvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);$("sigModal").classList.add("on")}
+
+/* ===== v21 melhorias (foto 17/12, lista de novembro na Experiência) =====
+   Contadores pendentes/assinados com progresso, busca também pelo login,
+   ordenação pendentes primeiro, baixar em massa em ZIP (escritor ZIP
+   próprio, método store — PDF já é comprimido, sem biblioteca nova),
+   lembrar pendentes copiando mensagem pronta p/ WhatsApp, copiar lista
+   de logins, filtro preservado ao trocar de aba, mês mais recente abre
+   primeiro, tabela vira cartões no celular/quadro e botão tela cheia. */
+var adminFiltro={mes:"",nome:"",status:"",ordem:"pendentes",mesManual:false};
+var LINK_HOLERITE="https://mk-audiovisual.github.io/holerite/";
+function copiarTexto(txt,okMsg){
+ function feito(){toast(okMsg||"Copiado. É só colar onde quiser.")}
+ function reserva(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy");feito()}catch(e){toast("Não consegui copiar neste aparelho.")}ta.remove()}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(feito,reserva);else reserva();
+}
+function slugNome(s){return norm(s).toLowerCase().replace(/\s+/g,"-").replace(/^-+|-+$/g,"")||"funcionario"}
+function mensagemLembrete(lista,mes){
+ var linhas=["Olá! O holerite de "+mesLabel(mes)+" já está disponível para assinar no sistema.","Acesse: "+LINK_HOLERITE,"Entre com seu login e senha. Se ainda não tem senha, toque em Esqueci minha senha e informe seu login + CPF para criar.",""];
+ lista.forEach(function(h){linhas.push("• "+h.funcionario_nome+" — login: "+(h.funcionario_login||""))});
+ linhas.push("","Depois de entrar, confira o holerite do mês e toque em Assinar na tela. Obrigado!");
+ return linhas.join("\n");
+}
+function mensagemLembreteUm(h){
+ return "Olá, "+h.funcionario_nome+"! Seu holerite de "+mesLabel(h.competencia)+" já está disponível para assinar.\nAcesse: "+LINK_HOLERITE+"\nSeu login: "+(h.funcionario_login||"")+"\nEntre com login e senha. Se ainda não tem senha, toque em Esqueci minha senha e informe seu login + CPF para criar. Depois confira o holerite e toque em Assinar na tela. Obrigado!";
+}
+function copiarListaLogins(){
+ var lista=funcionarios.filter(function(f){return f.ativo}).slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR")});
+ if(!lista.length){toast("Nenhum funcionário ativo cadastrado ainda.");return}
+ var txt="Logins do Holerite MK/REP\nSistema: "+LINK_HOLERITE+"\nQuem está aguardando senha cria a senha em Esqueci minha senha (login + CPF).\n\n"+
+  lista.map(function(f){return f.nome+" — login: "+f.login+(f.aguardando_senha?" (aguardando senha)":"")}).join("\n");
+ copiarTexto(txt,"Lista de logins copiada ("+lista.length+" funcionário(s)).");
+}
+/* ZIP store: CRC32 + cabeçalhos locais/central (testado em Node). */
+var CRC_TABELA=null;
+function crc32(bytes){
+ if(!CRC_TABELA){CRC_TABELA=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_TABELA[n]=c>>>0}}
+ var crc=0xFFFFFFFF;for(var i=0;i<bytes.length;i++)crc=CRC_TABELA[(crc^bytes[i])&255]^(crc>>>8);
+ return (crc^0xFFFFFFFF)>>>0;
+}
+function montarZip(arquivos){
+ var enc=new TextEncoder(),partes=[],central=[],offset=0;
+ arquivos.forEach(function(a){
+  var nome=enc.encode(a.nome),crc=crc32(a.bytes),tam=a.bytes.length;
+  var local=new DataView(new ArrayBuffer(30));
+  local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(6,0x0800,true);
+  local.setUint16(8,0,true);local.setUint16(10,0,true);local.setUint16(12,0x21,true);
+  local.setUint32(14,crc,true);local.setUint32(18,tam,true);local.setUint32(22,tam,true);
+  local.setUint16(26,nome.length,true);local.setUint16(28,0,true);
+  partes.push(new Uint8Array(local.buffer),nome,a.bytes);
+  var cen=new DataView(new ArrayBuffer(46));
+  cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+  cen.setUint16(8,0x0800,true);cen.setUint16(10,0,true);cen.setUint16(12,0,true);cen.setUint16(14,0x21,true);
+  cen.setUint32(16,crc,true);cen.setUint32(20,tam,true);cen.setUint32(24,tam,true);
+  cen.setUint16(28,nome.length,true);cen.setUint32(42,offset,true);
+  central.push(new Uint8Array(cen.buffer),nome);
+  offset+=30+nome.length+tam;
+ });
+ var tamCentral=central.reduce(function(t,p){return t+p.length},0);
+ var fim=new DataView(new ArrayBuffer(22));
+ fim.setUint32(0,0x06054b50,true);fim.setUint16(8,arquivos.length,true);fim.setUint16(10,arquivos.length,true);
+ fim.setUint32(12,tamCentral,true);fim.setUint32(16,offset,true);
+ var tudo=partes.concat(central,[new Uint8Array(fim.buffer)]);
+ var total=tudo.reduce(function(t,p){return t+p.length},0),out=new Uint8Array(total),pos=0;
+ tudo.forEach(function(p){out.set(p,pos);pos+=p.length});
+ return out;
+}
+var baixandoMassa=false;
+function baixarEmMassa(lista,rotulo,btn){
+ if(baixandoMassa)return;
+ if(!lista.length){toast("Nenhum holerite "+rotulo+" neste filtro.");return}
+ if(lista.length>60&&!confirm("São "+lista.length+" holerites. Baixar todos em um ZIP pode demorar. Continuar?"))return;
+ baixandoMassa=true;var txtBtn=btn?btn.textContent:"";if(btn)btn.disabled=true;
+ var arquivos=[],usados={},erros=0,i=0;
+ function passo(){
+  if(i>=lista.length){
+   baixandoMassa=false;if(btn){btn.disabled=false;btn.textContent=txtBtn}
+   if(!arquivos.length){toast("Não consegui baixar nenhum PDF.");return}
+   var mes=lista[0].competencia||"sem-mes";
+   baixarBytes(montarZip(arquivos),"holerites-"+mes+"-"+rotulo+".zip","application/zip");
+   toast("ZIP baixado com "+arquivos.length+" holerite(s)"+(erros?" ("+erros+" com erro)":"")+".");
+   return;
+  }
+  var h=lista[i++];
+  if(btn)btn.textContent="Baixando "+i+" de "+lista.length+"…";
+  obterPdf(h.id).then(function(r){return gerarPdfAssinado(r).then(function(bytes){
+   var nome=slugNome(h.funcionario_nome)+"-"+(h.competencia||"sem-mes")+((h.assinado_em)?"-assinado":"")+".pdf";
+   if(usados[nome]){var n=2;while(usados[nome.replace(/\.pdf$/,"-"+n+".pdf")])n++;nome=nome.replace(/\.pdf$/,"-"+n+".pdf")}
+   usados[nome]=1;arquivos.push({nome:nome,bytes:bytes});
+  })}).catch(function(){erros++}).then(passo);
+ }
+ passo();
+}
+function listaAdminFiltrada(){
+ var mes=adminFiltro.mes,nome=norm(adminFiltro.nome),st=adminFiltro.status;
+ var lista=adminList.filter(function(h){return(!mes||h.competencia===mes)&&(!nome||norm(h.funcionario_nome).indexOf(nome)>=0||norm(h.funcionario_login).indexOf(nome)>=0)&&(!st||(st==="assinado"?!!h.assinado_em:!h.assinado_em))});
+ lista.sort(function(a,b){
+  if(adminFiltro.ordem==="pendentes"&&!!a.assinado_em!==!!b.assinado_em)return a.assinado_em?1:-1;
+  if(adminFiltro.ordem==="assinados"&&!!a.assinado_em!==!!b.assinado_em)return a.assinado_em?-1:1;
+  return String(b.competencia).localeCompare(String(a.competencia))||String(a.funcionario_nome).localeCompare(String(b.funcionario_nome),"pt-BR");
+ });
+ return lista;
+}
+function contadoresAdmin(){
+ var base=adminList.filter(function(h){return !adminFiltro.mes||h.competencia===adminFiltro.mes});
+ var ass=base.filter(function(h){return !!h.assinado_em}).length;
+ return{total:base.length,assinados:ass,pendentes:base.length-ass};
+}
+function renderAssinados(){var el=$("tab-assinados");
+ if(!adminFiltro.mesManual&&adminList.length){var meses=adminList.map(function(h){return h.competencia}).sort();adminFiltro.mes=meses[meses.length-1]||""}
+ var html='<div class="card"><h2>Assinados / controle total</h2><p class="muted">A Stephanie/administração vê todos, baixa o PDF já assinado e confere assinatura, data e hora. Toque num contador para filtrar.</p>'
+ +'<div id="contadoresAdmin"></div>'
+ +'<div class="grid"><div><label>Filtrar mês</label><input id="fltMes" type="month" value="'+esc(adminFiltro.mes)+'"></div>'
+ +'<div><label>Buscar funcionário ou login</label><input id="fltNome" placeholder="Nome ou login" value="'+esc(adminFiltro.nome)+'"></div>'
+ +'<div><label>Status</label><select id="fltStatus"><option value="">Todos</option><option value="assinado"'+(adminFiltro.status==="assinado"?" selected":"")+'>Assinados</option><option value="pendente"'+(adminFiltro.status==="pendente"?" selected":"")+'>Pendentes</option></select></div>'
+ +'<div><label>Ordenar</label><select id="fltOrdem"><option value="pendentes"'+(adminFiltro.ordem==="pendentes"?" selected":"")+'>Pendentes primeiro</option><option value="nome"'+(adminFiltro.ordem==="nome"?" selected":"")+'>Nome</option><option value="assinados"'+(adminFiltro.ordem==="assinados"?" selected":"")+'>Assinados primeiro</option></select></div></div>'
+ +'<div class="acoes-massa"><button class="btn" id="baixarAssinadosZip" type="button">Baixar assinados (ZIP)</button>'
+ +'<button class="btn2" id="baixarFiltroZip" type="button">Baixar todos do filtro (ZIP)</button>'
+ +'<button class="btn2" id="lembrarPendentes" type="button">Copiar lembrete dos pendentes</button>'
+ +'<button class="btn2" id="copiarLoginsAdmin" type="button">Copiar lista de logins</button></div>'
+ +'<p class="muted" id="massaStatus" style="margin:6px 0 0"></p></div><div id="listaAdmin"></div>';
+ el.innerHTML=html;
+ $("fltMes").oninput=function(){adminFiltro.mes=this.value;adminFiltro.mesManual=true;renderListaAdmin()};
+ $("fltNome").oninput=function(){adminFiltro.nome=this.value;renderListaAdmin()};
+ $("fltStatus").onchange=function(){adminFiltro.status=this.value;renderListaAdmin()};
+ $("fltOrdem").onchange=function(){adminFiltro.ordem=this.value;renderListaAdmin()};
+ $("baixarAssinadosZip").onclick=function(){baixarEmMassa(listaAdminFiltrada().filter(function(h){return !!h.assinado_em}),"assinados",this)};
+ $("baixarFiltroZip").onclick=function(){baixarEmMassa(listaAdminFiltrada(),"todos",this)};
+ $("lembrarPendentes").onclick=function(){var pend=adminList.filter(function(h){return(!adminFiltro.mes||h.competencia===adminFiltro.mes)&&!h.assinado_em});if(!pend.length){toast("Ninguém pendente neste mês. 🎉");return}copiarTexto(mensagemLembrete(pend,adminFiltro.mes||pend[0].competencia),"Lembrete copiado com "+pend.length+" pendente(s). Cole no WhatsApp.")};
+ $("copiarLoginsAdmin").onclick=copiarListaLogins;
+ renderListaAdmin()}
+function renderListaAdmin(){
+ var c=contadoresAdmin(),pct=c.total?Math.round(c.assinados*100/c.total):0;
+ var cont=$("contadoresAdmin");
+ if(cont){cont.innerHTML='<div class="contadores">'
+  +'<button type="button" class="contador total" data-contador=""><b>'+c.total+'</b><span>Total'+(adminFiltro.mes?" em "+esc(mesLabel(adminFiltro.mes)):"")+'</span></button>'
+  +'<button type="button" class="contador ok" data-contador="assinado"><b>'+c.assinados+'</b><span>Assinados ('+pct+'%)</span></button>'
+  +'<button type="button" class="contador wait" data-contador="pendente"><b>'+c.pendentes+'</b><span>Pendentes</span></button></div>'
+  +'<div class="progresso" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Assinados"><i style="width:'+pct+'%"></i></div>';
+  Array.prototype.forEach.call(cont.querySelectorAll("[data-contador]"),function(b){b.onclick=function(){adminFiltro.status=b.dataset.contador;var sel=$("fltStatus");if(sel)sel.value=adminFiltro.status;renderListaAdmin()}})}
+ var lista=listaAdminFiltrada();
+ var ms=$("massaStatus");if(ms)ms.textContent="Mostrando "+lista.length+" holerite(s) neste filtro.";
+ var html='<div class="card">';
+ if(!lista.length)html+='<p class="muted">Nenhum holerite neste filtro.</p>';
+ else{html+='<div class="tbl-wrap"><table class="admin-table"><thead><tr><th>Funcionário</th><th>Mês / tipo</th><th>Status</th><th>Assinatura</th><th>Ações</th></tr></thead><tbody>';
+  lista.forEach(function(h){html+='<tr><td data-label="Funcionário">'+esc(h.funcionario_nome)+'<br><span class="muted">'+esc(h.funcionario_login||"")+'</span></td>'
+   +'<td data-label="Mês / tipo">'+esc(mesLabel(h.competencia))+'<br>'+esc(h.tipo||"")+'</td>'
+   +'<td data-label="Status">'+(h.assinado_em?'<span class="badge ok">Assinado</span><br>'+esc(new Date(h.assinado_em).toLocaleString("pt-BR")):'<span class="badge wait">Pendente</span>')+'</td>'
+   +'<td data-label="Assinatura">'+(h.assinatura_base64?'<img src="data:image/png;base64,'+h.assinatura_base64+'" style="width:150px;background:#fff;border-radius:8px" alt="Assinatura">':"—")+'</td>'
+   +'<td data-label="Ações"><div class="row"><button class="btn2" data-ver="'+h.id+'">Ver</button>'
+   +'<button class="btn" data-baixar="'+h.id+'">'+(h.assinado_em?"Baixar assinado":"Baixar PDF")+'</button>'
+   +(h.assinado_em?"":'<button class="btn2" data-lembrar="'+h.id+'">Copiar lembrete</button>')
+   +'<button class="btnDanger" data-excluir="'+h.id+'">Excluir</button></div></td></tr>'});
+  html+="</tbody></table></div>"}
+ html+="</div>";$("listaAdmin").innerHTML=html;
+ Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-ver]"),function(b){b.onclick=function(){verPdf(b.dataset.ver)}});
+ Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-baixar]"),function(b){b.onclick=function(){baixarPdf(b.dataset.baixar)}});
+ Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-lembrar]"),function(b){b.onclick=function(){var h=adminList.filter(function(x){return x.id===b.dataset.lembrar})[0];if(h)copiarTexto(mensagemLembreteUm(h),"Lembrete de "+h.funcionario_nome+" copiado. Cole no WhatsApp dele.")}});
+ Array.prototype.forEach.call($("listaAdmin").querySelectorAll("[data-excluir]"),function(b){b.onclick=function(){if(!confirm("Excluir este holerite?"))return;var body=cred();body.p_id=b.dataset.excluir;rpc("holerite_admin_excluir",body).then(function(){toast("Holerite excluído.");return carregarTudo()}).catch(function(e){toast(e.message)})}});
+}
 function initAssinatura(){var c=$("sigCanvas"),ctx=c.getContext("2d"),desenhando=false,ultimo=null;ctx.lineCap="round";ctx.lineJoin="round";function pos(e){var r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}c.addEventListener("pointerdown",function(e){desenhando=true;ultimo=pos(e);c.setPointerCapture(e.pointerId);ctx.fillStyle="#173a9e";ctx.beginPath();ctx.arc(ultimo.x,ultimo.y,2.8,0,Math.PI*2);ctx.fill();sigDrawn=true});c.addEventListener("pointermove",function(e){if(!desenhando)return;var p=pos(e);ctx.strokeStyle="#173a9e";ctx.lineWidth=5.6;ctx.beginPath();ctx.moveTo(ultimo.x,ultimo.y);ctx.lineTo(p.x,p.y);ctx.stroke();ultimo=p;sigDrawn=true});["pointerup","pointercancel"].forEach(function(ev){c.addEventListener(ev,function(){desenhando=false})});$("sigClear").onclick=function(){ctx.clearRect(0,0,c.width,c.height);sigDrawn=false};$("sigSave").onclick=function(){if(!sigDrawn){toast("Desenhe a assinatura antes de confirmar.");return}var b64=(function(){try{var ctx2=c.getContext("2d"),dd=ctx2.getImageData(0,0,c.width,c.height).data,mnX=c.width,mnY=c.height,mxX=-1,mxY=-1;for(var yy=0;yy<c.height;yy++)for(var xx=0;xx<c.width;xx++)if(dd[(yy*c.width+xx)*4+3]>24){if(xx<mnX)mnX=xx;if(xx>mxX)mxX=xx;if(yy<mnY)mnY=yy;if(yy>mxY)mxY=yy}if(mxX<0)return c.toDataURL("image/png").split(",")[1];var pad=12;mnX=Math.max(0,mnX-pad);mnY=Math.max(0,mnY-pad);mxX=Math.min(c.width-1,mxX+pad);mxY=Math.min(c.height-1,mxY+pad);var cc=document.createElement("canvas");cc.width=mxX-mnX+1;cc.height=mxY-mnY+1;cc.getContext("2d").drawImage(c,mnX,mnY,cc.width,cc.height,0,0,cc.width,cc.height);return cc.toDataURL("image/png").split(",")[1]}catch(e){return c.toDataURL("image/png").split(",")[1]}})();var body=cred();body.p_id=sigTarget;body.p_assinatura_base64=b64;rpc("holerite_assinar",body).then(function(){toast("Holerite assinado. Agora o PDF baixado já sai assinado no local da declaração.");$("sigModal").classList.remove("on");return carregarTudo()}).catch(function(e){toast(e.message)})}}
 document.addEventListener("DOMContentLoaded",function(){
  verificarTrava();initAssinatura();
@@ -1206,7 +1390,9 @@ document.addEventListener("DOMContentLoaded",function(){
  $("forgotNewPass2").addEventListener("keydown",function(e){if(e.key==="Enter")recuperarSenhaCpf()});
  $("loginUser").addEventListener("keydown",function(e){if(e.key==="Enter")$("loginPass").focus()});
  $("loginPass").addEventListener("keydown",function(e){if(e.key==="Enter")fazerLogin()});
- $("logoutBtn").onclick=sairSistema;
+ try{if(window.self!==window.top)document.body.classList.add("em-iframe")}catch(e){document.body.classList.add("em-iframe")}
+$("telaCheiaBtn").onclick=function(){try{if(document.fullscreenElement){document.exitFullscreen();return}var el=document.documentElement;var pr=el.requestFullscreen?el.requestFullscreen():null;if(pr&&pr.catch)pr.catch(function(){toast("Tela cheia bloqueada neste quadro. Use Abrir em nova aba.")})}catch(e){toast("Tela cheia não disponível aqui. Use Abrir em nova aba.")}};
+$("logoutBtn").onclick=sairSistema;
  $("adminGear").onclick=abrirAdmin;
  $("adminConfirmBtn").onclick=function(){$("adminErr").textContent="";mostrarAdminEstado("adminLoginBox");setTimeout(function(){$("adminLogin").focus()},60)};
  $("adminLoginBtn").onclick=entrarAdmin;
